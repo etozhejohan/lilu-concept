@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru" data-static-demo>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ЛиЛу — концепт сайта груминг-салона</title>
+  <meta name="description" content="Концепт сайта для груминг-салона «ЛиЛу» в Красноярске. Услуги, калькулятор стоимости и тестовая запись.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ЛиЛу — концепт сайта груминг-салона">
+  <meta property="og:description" content="Прайс, калькулятор стоимости и тестовая запись на груминг.">
+  <meta property="og:url" content="https://etozhejohan.github.io/lilu-concept/">
+  <meta property="og:image" content="https://etozhejohan.github.io/lilu-concept/assets/img/og-image.png">
+  <meta name="theme-color" content="#F8F5FB">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    /* Критичный стиль заставки: показывается до загрузки скриптов и сама исчезает через 4 с, даже если скрипты не загрузились */
+    .fx-preloader{position:fixed;inset:0;z-index:130;display:grid;place-items:center;background:#F8F5FB;animation:fx-pre-fallback .4s ease 4s forwards}
+    .fx-preloader__mark{font:400 clamp(3rem,12vw,7rem)/1 "Yeseva One",Georgia,serif;color:#2A1530;letter-spacing:-.01em}
+    html.is-preview .fx-preloader{display:none}
+    @keyframes fx-pre-fallback{to{opacity:0;visibility:hidden}}
+    @media (prefers-reduced-motion:reduce){.fx-preloader{display:none}}
+  </style>
+  <link rel="stylesheet" href="assets/vendor/lenis.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <script>
+    /* Шрифты: на хостинге — файлы с предзагрузкой; при открытии файлом (file://) браузер блокирует шрифты, поэтому подключаем встроенные */
+    (function () {
+      var h = document.head, b = '';
+      if (location.protocol === 'file:') { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'assets/css/fonts-embedded.css'; h.appendChild(l); return; }
+      ['yeseva-one-cyrillic-400-normal', 'onest-cyrillic-wght-normal'].forEach(function (n) { var p = document.createElement('link'); p.rel = 'preload'; p.as = 'font'; p.type = 'font/woff2'; p.crossOrigin = 'anonymous'; p.href = b + 'assets/fonts/' + n + '.woff2'; h.appendChild(p); });
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/sections/fx.css">
+  <link rel="stylesheet" href="assets/css/sections/header.css">
+  <link rel="stylesheet" href="assets/css/sections/hero.css">
+  <link rel="stylesheet" href="assets/css/sections/about.css">
+  <link rel="stylesheet" href="assets/css/sections/services.css">
+  <link rel="stylesheet" href="assets/css/sections/calculator.css">
+  <link rel="stylesheet" href="assets/css/sections/process.css">
+  <link rel="stylesheet" href="assets/css/sections/gallery.css">
+  <link rel="stylesheet" href="assets/css/sections/video.css">
+  <link rel="stylesheet" href="assets/css/sections/reviews.css">
+  <link rel="stylesheet" href="assets/css/sections/promos.css">
+  <link rel="stylesheet" href="assets/css/sections/shop.css">
+  <link rel="stylesheet" href="assets/css/sections/faq.css">
+  <link rel="stylesheet" href="assets/css/sections/booking.css">
+  <link rel="stylesheet" href="assets/css/sections/contacts.css">
+  <link rel="stylesheet" href="assets/css/sections/footer.css">
+  <link rel="stylesheet" href="assets/css/sections/cookies.css">
+  <link rel="stylesheet" href="assets/css/sections/newyear.css">
+</head>
+<body data-page="home">
+  <div class="fx-preloader" aria-hidden="true"><div class="fx-preloader__mark">ЛиЛу</div></div>
+  <a class="skip-link" href="#main" data-no-scroll>Перейти к содержанию</a>
+
+  <header class="site-header" data-section="header"></header>
+
+  <main id="main" data-sections tabindex="-1">
+    <section id="top" data-section="hero" aria-label="Главный экран"></section>
+    <div data-section="marquee"></div>
+    <section id="master" data-section="about" aria-labelledby="about-title"></section>
+    <section id="ceny" data-section="services" aria-labelledby="services-title"></section>
+    <section id="raschet" data-section="calculator" aria-labelledby="calculator-title"></section>
+    <section id="kak-prohodit" data-section="process" aria-labelledby="process-title"></section>
+    <section id="raboty" data-section="gallery" aria-labelledby="gallery-title"></section>
+    <section id="video" data-section="video" aria-labelledby="video-title"></section>
+    <section id="otzyvy" data-section="reviews" aria-labelledby="reviews-title"></section>
+    <section id="akcii" data-section="promos" aria-labelledby="promos-title"></section>
+    <section id="zootovary" data-section="shop" aria-labelledby="shop-title"></section>
+    <section id="voprosy" data-section="faq" aria-labelledby="faq-title"></section>
+    <section id="zapis" data-section="booking" aria-labelledby="booking-title"></section>
+    <section id="kontakty" data-section="contacts" aria-labelledby="contacts-title"></section>
+  </main>
+
+  <footer class="site-footer" data-section="footer"></footer>
+
+  <!--LILU:NOSCRIPT-->
+  <noscript>
+    <div style="padding:2rem;max-width:40rem;margin:0 auto;font-family:sans-serif">
+      <h1>Концепт сайта груминг-салона «ЛиЛу»</h1>
+      <p>Красноярск, ул. Славы, 7. Работаем по предварительной записи.</p>
+      <p>Телефон: <a href="tel:+79082215110">+7 (908) 221-51-10</a></p>
+      <p>Для работы сайта включите JavaScript.</p>
+    </div>
+  </noscript>
+
+  <!-- Библиотеки (локально) -->
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
+  <!-- Ядро -->
+  <script src="assets/js/icons.js" defer></script>
+  <script src="assets/js/content-default.js" defer></script>
+  <script src="assets/js/core.js" defer></script>
+  <!-- Секции -->
+  <script src="assets/js/sections/header.js" defer></script>
+  <script src="assets/js/sections/hero.js" defer></script>
+  <script src="assets/js/sections/about.js" defer></script>
+  <script src="assets/js/sections/services.js" defer></script>
+  <script src="assets/js/sections/calculator.js" defer></script>
+  <script src="assets/js/sections/process.js" defer></script>
+  <script src="assets/js/sections/gallery.js" defer></script>
+  <script src="assets/js/sections/video.js" defer></script>
+  <script src="assets/js/sections/reviews.js" defer></script>
+  <script src="assets/js/sections/faq.js" defer></script>
+  <script src="assets/js/sections/shop.js" defer></script>
+  <script src="assets/js/sections/booking.js" defer></script>
+  <script src="assets/js/sections/contacts.js" defer></script>
+  <!-- Глобальные модули -->
+  <script src="assets/js/modules/fx.js" defer></script>
+  <script src="assets/js/modules/cookies.js" defer></script>
+  <script src="assets/js/modules/newyear.js" defer></script>
+  <!-- Запуск (последним) -->
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

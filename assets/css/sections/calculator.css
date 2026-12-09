@@ -1,0 +1,359 @@
+/* =====================================================================
+   ЛиЛу — калькулятор стоимости (#raschet, префикс .calc__)
+   Шаги слева, липкий итог справа с «пенометром» — флаконом шампуня,
+   который наполняется пеной пропорционально сумме.
+   ===================================================================== */
+
+.calc { position: relative; isolation: isolate; overflow: clip; }
+
+/* Два больших пузыря-контура на фоне секции */
+.calc::before,
+.calc::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%;
+  background: var(--film);
+  -webkit-mask: radial-gradient(circle, transparent 0 65%, #000 66% 68.5%, transparent 69.5%);
+          mask: radial-gradient(circle, transparent 0 65%, #000 66% 68.5%, transparent 69.5%);
+  opacity: .55;
+}
+.calc::before { width: min(34rem, 70vw); aspect-ratio: 1; right: -9rem; top: 2rem; }
+.calc::after { width: min(16rem, 40vw); aspect-ratio: 1; left: -5rem; bottom: 3rem; opacity: .4; }
+
+.calc__layout { display: grid; gap: clamp(2.25rem, 4vw, 3.5rem); align-items: start; }
+@media (min-width: 1024px) {
+  .calc__layout { grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); }
+}
+
+/* ---------- Шаги ---------- */
+.calc__form { display: grid; gap: clamp(2rem, 4vw, 2.75rem); min-width: 0; }
+.calc__step { position: relative; min-width: 0; margin: 0; padding: 0 0 0 3.35rem; border: 0; }
+/* Пунктир между номерами шагов — как зубцы гребня */
+.calc__step::before {
+  content: ""; position: absolute; left: 1.08rem; top: 2.75rem; bottom: calc(-1 * clamp(2rem, 4vw, 2.75rem) + .35rem);
+  border-left: 2px dotted var(--c-line-strong);
+}
+.calc__step:last-child::before { display: none; }
+.calc__legend {
+  float: left; width: 100%; margin: 0 0 1.1rem; padding: 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem;
+  font-size: var(--step-1); font-weight: 650; line-height: 1.25; letter-spacing: -.01em; color: var(--c-text);
+}
+.calc__legend + * { clear: both; }
+.calc__legend-hint { font-size: var(--step--1); font-weight: 500; letter-spacing: 0; color: var(--c-text-2); }
+
+.calc__num {
+  display: grid; place-items: center; flex: none;
+  width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  background: var(--film); color: var(--ink);
+  font-family: var(--font-display); font-size: 1.05rem; line-height: 1; font-weight: 400;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .65), var(--shadow-1);
+  transition: filter var(--t-med), opacity var(--t-med), transform .5s var(--ease-spring);
+}
+.calc__step .calc__num { position: absolute; left: 0; top: -.15rem; }
+.calc__step.is-waiting .calc__num { filter: grayscale(1); opacity: .45; transform: scale(.86); }
+.calc__step.is-shake { animation: calc-shake .55s var(--ease-out); }
+
+.calc__list { min-width: 0; }
+.calc__input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.calc__input:focus-visible + .calc__pet-card,
+.calc__input:focus-visible + .calc__opt-card,
+.calc__input:focus-visible + .calc__addon-row { outline: 3px solid var(--c-focus); outline-offset: 3px; }
+
+/* ---------- Шаг 1: питомец ---------- */
+.calc__pets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; max-width: 34rem; }
+.calc__pet { position: relative; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.calc__pet-card {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: .3rem;
+  min-height: 9.75rem; padding: 1.25rem .75rem 1.1rem; text-align: center;
+  border: 2px solid var(--c-line); border-radius: var(--r-m);
+  background: var(--c-surface); box-shadow: var(--shadow-1);
+  transition: border-color var(--t-fast), background-color var(--t-med), box-shadow var(--t-med), transform var(--t-med) var(--ease-spring);
+}
+.calc__pet:hover .calc__pet-card { border-color: var(--c-line-strong); transform: translateY(-3px); }
+.calc__input:checked + .calc__pet-card {
+  border-color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 6%, var(--c-surface));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-accent) 14%, transparent), var(--shadow-1);
+}
+.calc__pet-icon {
+  position: relative; display: grid; place-items: center;
+  width: 4.85rem; height: 4.85rem; margin-bottom: .35rem; border-radius: 50%;
+  border: 4px solid transparent; color: var(--c-text);
+  background: linear-gradient(var(--c-bg-alt), var(--c-bg-alt)) padding-box, linear-gradient(var(--c-line), var(--c-line)) border-box;
+}
+.calc__input:checked + .calc__pet-card .calc__pet-icon {
+  color: var(--c-accent-deep);
+  background: linear-gradient(var(--c-surface), var(--c-surface)) padding-box, var(--film) border-box;
+}
+.calc__pet-icon .icon { width: 2.5rem; height: 2.5rem; stroke-width: 1.6; transform-origin: 50% 100%; }
+.calc__pet-icon.is-hop .icon { animation: calc-hop .8s var(--ease-out) both; }
+.calc__pet-name { font-size: var(--step-1); font-weight: 650; line-height: 1.2; }
+.calc__pet-count { font-size: var(--step--1); color: var(--c-text-2); }
+.calc__pet-check {
+  position: absolute; top: .65rem; right: .65rem;
+  display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  background: var(--c-accent); color: var(--c-on-accent);
+  transform: scale(0); transition: transform .45s var(--ease-spring);
+}
+.calc__pet-check .icon { width: 1rem; height: 1rem; stroke-width: 3; }
+.calc__input:checked + .calc__pet-card .calc__pet-check { transform: scale(1); }
+
+/* Пузырьки радости при выборе */
+.calc__puff {
+  position: absolute; left: 50%; top: 45%; pointer-events: none;
+  width: var(--sz, 10px); height: var(--sz, 10px);
+  margin: calc(var(--sz, 10px) / -2) 0 0 calc(var(--sz, 10px) / -2);
+  border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .95);
+  background: radial-gradient(circle at 32% 30%, #fff 0 16%, transparent 22%), var(--film);
+  box-shadow: 0 2px 6px rgba(42, 21, 48, .12);
+  animation: calc-puff .95s var(--ease-out) forwards;
+}
+
+/* ---------- Шаг 2: основная услуга ---------- */
+.calc__options { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.calc__opt { position: relative; display: block; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.calc__opt-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "radio text" "radio meta";
+  gap: .6rem .85rem; height: 100%; padding: 1rem 1.1rem 1.05rem;
+  border: 2px solid var(--c-line); border-radius: var(--r-m); background: var(--c-surface);
+  transition: border-color var(--t-fast), background-color var(--t-med), box-shadow var(--t-med);
+}
+.calc__opt:hover .calc__opt-card { border-color: var(--c-line-strong); }
+.calc__input:checked + .calc__opt-card {
+  border-color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 5%, var(--c-surface));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-accent) 12%, transparent);
+}
+.calc__radio {
+  grid-area: radio; position: relative; width: 1.375rem; height: 1.375rem; margin-top: .1rem;
+  border: 2px solid var(--c-line-strong); border-radius: 50%; background: var(--c-surface);
+  transition: border-color var(--t-fast);
+}
+.calc__radio::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  background: var(--c-accent); transform: scale(0); transition: transform .4s var(--ease-spring);
+}
+.calc__input:checked + .calc__opt-card .calc__radio { border-color: var(--c-accent); }
+.calc__input:checked + .calc__opt-card .calc__radio::after { transform: scale(1); }
+.calc__opt-text { grid-area: text; display: grid; align-content: start; gap: .3rem; min-width: 0; }
+.calc__opt-name { font-weight: 650; line-height: 1.3; }
+.calc__opt-desc {
+  font-size: var(--step--1); line-height: 1.45; color: var(--c-text-2);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.calc__input:checked + .calc__opt-card .calc__opt-desc { -webkit-line-clamp: 10; }
+.calc__pop {
+  justify-self: start; display: inline-flex; align-items: center; gap: .3rem;
+  padding: .1rem .5rem; border-radius: var(--r-xs);
+  background: var(--c-accent-soft); color: var(--c-accent-deep);
+  font-size: .8125rem; font-weight: 600; line-height: 1.4;
+}
+.calc__pop .icon { width: 1rem; height: 1rem; }
+.calc__opt-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }
+.calc__opt-price { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.1; white-space: nowrap; }
+.calc__opt-dur { display: inline-flex; align-items: center; gap: .35rem; font-size: var(--step--1); color: var(--c-text-2); white-space: nowrap; }
+.calc__opt-dur .icon { width: 1rem; height: 1rem; }
+
+/* ---------- Шаг 3: дополнительно ---------- */
+.calc__addons { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.calc__addon { position: relative; display: block; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.calc__addon-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem;
+  min-height: 3.5rem; height: 100%; padding: .7rem .95rem;
+  border: 1.5px solid var(--c-line); border-radius: var(--r-s); background: var(--c-surface);
+  transition: border-color var(--t-fast), background-color var(--t-med);
+}
+.calc__addon:hover .calc__addon-row { border-color: var(--c-line-strong); }
+.calc__input:checked + .calc__addon-row { border-color: var(--c-accent); background: color-mix(in srgb, var(--c-accent) 5%, var(--c-surface)); }
+.calc__box {
+  display: grid; place-items: center; width: 1.375rem; height: 1.375rem;
+  border: 2px solid var(--c-line-strong); border-radius: 7px; background: var(--c-surface); color: var(--c-on-accent);
+  transition: background-color var(--t-fast), border-color var(--t-fast);
+}
+.calc__box .icon { width: .9rem; height: .9rem; stroke-width: 3.2; transform: scale(0); transition: transform .35s var(--ease-spring); }
+.calc__input:checked + .calc__addon-row .calc__box { background: var(--c-accent); border-color: var(--c-accent); }
+.calc__input:checked + .calc__addon-row .calc__box .icon { transform: scale(1); }
+.calc__addon-text { display: grid; align-content: center; gap: .1rem; min-width: 0; }
+.calc__addon-name { font-weight: 600; line-height: 1.3; }
+.calc__addon-desc {
+  font-size: var(--step--1); line-height: 1.4; color: var(--c-text-2);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.calc__addon-price { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Ожидание и пустые состояния */
+.calc__wait {
+  display: flex; align-items: center; gap: .75rem; max-width: none;
+  padding: 1rem 1.15rem; border: 2px dashed var(--c-line-strong); border-radius: var(--r-m);
+  font-size: .9375rem; line-height: 1.45; color: var(--c-text-2);
+}
+.calc__wait .icon { flex: none; color: var(--c-accent); }
+.calc__wait--plain { border-style: solid; border-width: 1.5px; border-color: var(--c-line); }
+.calc__empty { display: grid; gap: .35rem; padding: 1.15rem 1.25rem; border-radius: var(--r-m); background: var(--c-surface-warm); }
+.calc__empty a { font-weight: 650; white-space: nowrap; }
+
+/* Появление списка — взмах гребня слева направо */
+.calc__enter { animation: calc-comb .6s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+
+/* ---------- Итог ---------- */
+.calc__summary {
+  position: relative; display: grid; gap: 1.2rem; min-width: 0;
+  padding: clamp(1.25rem, 3vw, 1.85rem);
+  border-radius: var(--r-l); background: var(--c-surface); box-shadow: var(--shadow-2);
+}
+@media (min-width: 1024px) {
+  .calc__summary { position: sticky; top: calc(var(--header-h) + 1.25rem); }
+}
+.calc__summary-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 1rem 1.25rem; }
+.calc__total { display: grid; gap: .45rem; min-width: 0; padding-bottom: .4rem; }
+.calc__sum-title { display: flex; align-items: center; gap: .6rem; font-size: 1rem; font-weight: 600; line-height: 1.2; color: var(--c-text-2); }
+.calc__sum-title .calc__num { width: 2rem; height: 2rem; font-size: .95rem; }
+.calc__amount {
+  font-family: var(--font-display); font-size: clamp(2.1rem, 1.6rem + 1.6vw, 2.75rem);
+  line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap;
+  color: var(--c-text); transform-origin: 0 80%; transition: color var(--t-med);
+}
+.calc__amount.is-empty { color: var(--c-text-3); }
+.calc__amount.is-bump { animation: calc-bump .55s var(--ease-spring); }
+.calc__from { margin-right: .2em; font-family: var(--font-body); font-size: .42em; font-weight: 600; letter-spacing: 0; }
+.calc__rub { font-size: .72em; }
+.calc__unknown { display: grid; gap: .3rem; max-width: none; }
+.calc__unknown[hidden] { display: none; }
+.calc__unknown-main { font-family: var(--font-display); font-size: clamp(1.45rem, 1.2rem + .9vw, 1.85rem); line-height: 1.1; }
+.calc__unknown-extra { font-size: .9375rem; line-height: 1.4; color: var(--c-text-2); }
+.calc__duration { display: flex; align-items: center; gap: .4rem; font-size: .9375rem; color: var(--c-text-2); }
+.calc__duration[hidden] { display: none; }
+.calc__prompt { font-size: .9375rem; line-height: 1.4; color: var(--c-text-2); }
+
+.calc__picked {
+  display: grid; gap: .55rem; margin: 0; padding: 1.1rem 0 0; list-style: none;
+  border-top: 1.5px dashed var(--c-line-strong);
+}
+.calc__picked li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font-size: .9375rem; line-height: 1.35; }
+.calc__picked .is-main { font-weight: 600; }
+.calc__picked-price { flex: none; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calc__picked li.calc__picked-pet { justify-content: flex-start; align-items: center; gap: .45rem; color: var(--c-text-2); }
+.calc__picked li.calc__picked-empty { color: var(--c-text-3); }
+.calc__picked .is-new { animation: calc-li .5s var(--ease-spring) both; }
+
+.calc__note { display: flex; align-items: flex-start; gap: .6rem; max-width: none; font-size: var(--step--1); line-height: 1.5; color: var(--c-text-2); }
+.calc__note .icon { flex: none; margin-top: .15em; color: var(--c-accent); }
+.calc__actions { display: grid; gap: .5rem; justify-items: center; }
+.calc__book { white-space: normal; text-align: center; line-height: 1.2; padding-block: .65rem; }
+.calc__reset { --btn-bd: transparent; }
+.calc__hint { font-size: var(--step--1); font-weight: 600; line-height: 1.4; text-align: center; color: var(--c-accent-deep); max-width: none; }
+.calc__hint:empty { display: none; }
+
+/* ---------- Пенометр ---------- */
+.calc__meter {
+  position: relative; display: grid;
+  grid-template-columns: 5.25rem auto; grid-template-rows: 2.9rem 12rem; column-gap: .5rem;
+}
+.calc__pump { grid-column: 1; grid-row: 1; width: 100%; height: 100%; overflow: visible; }
+.calc__pump-head, .calc__pump-collar { fill: var(--c-accent); stroke: var(--c-text); stroke-width: 2.5; stroke-linejoin: round; }
+.calc__pump-stem { fill: var(--c-surface); stroke: var(--c-text); stroke-width: 2.5; }
+.calc__pump-spout { fill: none; stroke: var(--c-text); stroke-width: 3; stroke-linecap: round; }
+.calc__pump-snow { fill: #fff; stroke: rgba(42, 21, 48, .22); stroke-width: 1; opacity: 0; transition: opacity .5s; }
+.calc__pump.is-press .calc__pump-top { animation: calc-press .45s var(--ease-out); }
+
+.calc__bottle {
+  grid-column: 1; grid-row: 2; position: relative; overflow: hidden;
+  border: 2.5px solid var(--c-text); border-radius: 1.35rem 1.35rem 1.9rem 1.9rem;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .8), rgba(241, 234, 246, .6) 60%, rgba(255, 255, 255, .85));
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .6), var(--shadow-1);
+  transition: background .6s var(--ease-out);
+}
+.calc__bottle::after {
+  content: ""; position: absolute; z-index: 2; left: 12%; top: 7%; width: 11%; height: 64%;
+  border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0));
+}
+.calc__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* Название, «напечатанное» на стекле: пена видна сквозь него */
+.calc__label {
+  position: absolute; z-index: 2; left: 0; right: 0; top: 22%;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 1rem; line-height: 1; letter-spacing: .01em;
+  color: rgba(42, 21, 48, .5); text-shadow: 0 1px 0 rgba(255, 255, 255, .85);
+  pointer-events: none; white-space: nowrap; overflow: hidden;
+}
+.calc__scale { grid-column: 2; grid-row: 2; position: relative; z-index: 3; width: 2.75rem; }
+.calc__tick {
+  position: absolute; left: 0; transform: translateY(50%);
+  display: flex; align-items: center; min-height: 1px;
+  font-size: .75rem; line-height: 1; color: var(--c-text-2); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.calc__tick::before {
+  content: ""; position: absolute; top: 50%; right: calc(100% + .5rem + 2.5px); width: .8rem;
+  border-top: 1.5px solid rgba(42, 21, 48, .35);
+}
+.calc__tick--minor::before { width: .45rem; }
+
+/* ---------- Новый год: флакон становится снежным шаром ---------- */
+body.is-newyear .calc__pump-snow { opacity: 1; }
+body.is-newyear .calc__bottle { background: radial-gradient(120% 85% at 50% 15%, #3B2E70 0%, var(--ny-night) 72%); }
+body.is-newyear .calc__bottle::after { opacity: .35; }
+/* В снежном шаре название — табличка у основания, всегда на снегу */
+body.is-newyear .calc__label { top: auto; bottom: 6%; color: rgba(28, 18, 54, .62); text-shadow: 0 0 6px rgba(255, 255, 255, .95), 0 0 2px #fff; }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 480px) {
+  .calc__step { padding-left: 2.9rem; }
+  .calc__step::before { left: .95rem; }
+  .calc__step .calc__num { width: 2rem; height: 2rem; font-size: .95rem; }
+  .calc__pets { gap: .65rem; }
+  .calc__pet-card { min-height: 8.5rem; padding: 1rem .5rem .9rem; }
+  .calc__pet-icon { width: 4.1rem; height: 4.1rem; }
+  .calc__pet-icon .icon { width: 2.1rem; height: 2.1rem; }
+  .calc__meter { grid-template-columns: 4.4rem auto; grid-template-rows: 2.45rem 10rem; column-gap: .4rem; }
+  .calc__label { font-size: .8125rem; }
+  .calc__scale { width: 2.5rem; }
+  .calc__summary-top { gap: .9rem 1rem; }
+  .calc__amount { font-size: clamp(1.9rem, 1.4rem + 2.6vw, 2.4rem); }
+}
+@media (max-width: 359px) {
+  .calc__step { padding-left: 0; }
+  .calc__step::before { display: none; }
+  .calc__step .calc__num { position: static; }
+  .calc__legend { align-items: center; }
+}
+
+/* ---------- Анимации ---------- */
+@keyframes calc-hop {
+  0% { transform: none; }
+  18% { transform: translateY(2px) scale(1.14, .84); }
+  42% { transform: translateY(-16px) scale(.92, 1.1) rotate(-6deg); }
+  62% { transform: translateY(0) scale(1.08, .92) rotate(3deg); }
+  80% { transform: translateY(-4px) scale(.98, 1.02); }
+  100% { transform: none; }
+}
+@keyframes calc-puff {
+  0% { transform: translate(0, 0) scale(.3); opacity: 0; }
+  15% { opacity: .95; }
+  100% { transform: translate(var(--dx, 0), var(--dy, -40px)) scale(1); opacity: 0; }
+}
+@keyframes calc-comb {
+  from { clip-path: inset(0 100% 0 0 round var(--r-m)); transform: translateX(-10px); opacity: .25; }
+  to { clip-path: inset(0 0 0 0 round var(--r-m)); transform: none; opacity: 1; }
+}
+@keyframes calc-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes calc-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.06, .95); }
+  70% { transform: scale(.98, 1.02); }
+  100% { transform: none; }
+}
+@keyframes calc-li { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes calc-press { 30% { transform: translateY(5px); } 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .calc__pet:hover .calc__pet-card { transform: none; }
+  .calc__puff { display: none; }
+}
+html.a11y-no-motion .calc__pet:hover .calc__pet-card { transform: none; }
+html.a11y-no-motion .calc__puff { display: none; }

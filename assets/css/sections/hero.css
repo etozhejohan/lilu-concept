@@ -1,0 +1,258 @@
+/* =====================================================================
+   ЛиЛу — первый экран: «прокрути — и питомец причёсан»
+   ===================================================================== */
+[data-section="hero"] { position: relative; }
+
+.hero {
+  position: relative; isolation: isolate; overflow: clip;
+  display: grid; align-items: center;
+  min-height: min(100vh, 1000px);
+  min-height: min(100svh, 1000px);
+  padding: calc(var(--hero-offset, 0px) + clamp(1.25rem, 3.5vw, 2.75rem)) 0 clamp(2.25rem, 5vw, 4rem);
+}
+/* Закреплённый кадр (компьютер): ровно экран */
+.hero.hero--scroll { height: 100vh; height: 100svh; min-height: 0; padding-bottom: clamp(1.25rem, 3vw, 2.5rem); }
+
+/* мягкое пятно света за всем экраном */
+.hero::before {
+  content: ""; position: absolute; z-index: -1; inset: -20% -10% auto 38%; height: 120%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-accent-soft) 55%, transparent), transparent 72%);
+  opacity: .55; pointer-events: none;
+}
+
+.hero__bubbles { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+
+.hero__grid {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 3rem); align-items: center;
+}
+@media (min-width: 960px) {
+  .hero__grid { grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: clamp(2rem, 4vw, 4rem); }
+}
+
+/* ---------- Текст ---------- */
+.hero__copy { max-width: 40rem; }
+.hero__concept {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 clamp(.75rem, 1.8vw, 1.25rem);
+  padding: .4rem .75rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.hero__concept strong { color: var(--c-text); }
+.hero__title {
+  font-size: clamp(2.4rem, 1.05rem + 4.5vw, 4.6rem);
+  line-height: 1.02; letter-spacing: -.02em;
+  max-width: 12.5ch; text-wrap: balance;
+}
+.hero__w { display: inline-block; }
+.hero__lead {
+  margin-top: clamp(1rem, 2.2vw, 1.5rem);
+  font-size: clamp(1.0625rem, .97rem + .45vw, 1.3rem); line-height: 1.55;
+  color: var(--c-text-2); max-width: 34ch;
+}
+.hero__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+.hero__call-num { display: none; }
+@media (min-width: 960px) {
+  .hero__call-label { display: none; }
+  .hero__call-num { display: inline; letter-spacing: .01em; }
+}
+@media (max-width: 520px) {
+  .hero__actions .btn { flex: 1 1 auto; padding: 0 1.05rem; }
+}
+
+/* ---------- Рейтинг ---------- */
+.hero__rating {
+  display: inline-flex; align-items: center; gap: .65rem;
+  margin-top: clamp(1.25rem, 2.6vw, 1.75rem);
+  padding: .5rem 1rem .5rem .75rem;
+  border: 1px solid var(--c-line); border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--c-surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: var(--c-text); font-size: .9375rem; line-height: 1.3; text-decoration: none;
+  transition: border-color var(--t-fast), transform var(--t-med) var(--ease-spring), box-shadow var(--t-med);
+}
+a.hero__rating:hover { border-color: var(--c-line-strong); transform: translateY(-2px); box-shadow: var(--shadow-1); }
+.hero__rating b { font-weight: 700; }
+.hero__stars {
+  --s: 17px; --g: 2px;
+  position: relative; display: inline-flex; flex: none;
+}
+.hero__stars-base, .hero__stars-fill { display: inline-flex; gap: var(--g); }
+.hero__stars-base { color: color-mix(in srgb, var(--c-text) 14%, transparent); }
+.hero__stars-fill {
+  position: absolute; inset: 0 auto 0 0; overflow: hidden; color: var(--sun);
+  width: calc(var(--int) * (var(--s) + var(--g)) + var(--frac) * var(--s));
+}
+.hero__star { width: var(--s); height: var(--s); flex: none; fill: currentColor; stroke: none; }
+.hero__stars-fill .hero__star { stroke: #C98F12; stroke-width: 1.2; }
+
+/* ---------- Сцена с иллюстрацией ---------- */
+.hero__stage {
+  position: relative; justify-self: center;
+  width: min(88vw, 400px);
+}
+@media (min-width: 960px) {
+  .hero__stage {
+    justify-self: end;
+    width: min(100%, 540px, calc((100vh - var(--hero-offset, 0px) - 8.5rem) * .889));
+    width: min(100%, 540px, calc((100svh - var(--hero-offset, 0px) - 8.5rem) * .889));
+  }
+}
+.hero__foam {
+  position: absolute; inset: 8% 0 9%; z-index: -1;
+  border-radius: var(--r-blob);
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255,255,255,.95), rgba(255,255,255,0) 52%),
+    radial-gradient(circle at 78% 82%, rgba(255,255,255,.7), rgba(255,255,255,0) 40%),
+    var(--film-linear);
+  opacity: .62;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6);
+}
+.hero.is-motion .hero__foam { animation: hero-blob 16s var(--ease-in-out) infinite alternate; }
+@keyframes hero-blob {
+  0%   { border-radius: 58% 42% 49% 51% / 47% 52% 48% 53%; transform: rotate(0deg) scale(1); }
+  50%  { border-radius: 44% 56% 58% 42% / 55% 41% 59% 45%; transform: rotate(3deg) scale(1.02); }
+  100% { border-radius: 51% 49% 40% 60% / 43% 58% 42% 57%; transform: rotate(-2deg) scale(.99); }
+}
+
+.hero__groom {
+  position: relative; aspect-ratio: 480 / 540;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  cursor: grab; border-radius: var(--r-l);
+}
+.hero__groom.is-dragging { cursor: grabbing; }
+.hero__groom:focus-visible { outline-offset: 8px; border-radius: var(--r-l); }
+.hero__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.hero__tag {
+  --o: 1;
+  position: absolute; top: 1%; z-index: 2;
+  padding: .3rem .85rem; border-radius: var(--r-pill);
+  font-size: .875rem; font-weight: 650; line-height: 1.3;
+  background: var(--c-surface); color: var(--c-text); box-shadow: var(--shadow-1);
+  opacity: var(--o); transform: scale(calc(.8 + .2 * var(--o)));
+  transition: opacity .25s linear, transform .35s var(--ease-spring);
+  pointer-events: none;
+}
+.hero__tag--after { left: 2%; background: var(--c-accent); color: var(--c-on-accent); }
+.hero__tag--before { right: 2%; }
+
+.hero__hint {
+  display: flex; justify-content: center; align-items: center; gap: .45rem;
+  margin: .6rem auto 0; max-width: none;
+  font-size: .9rem; color: var(--c-text-2);
+  transition: opacity .5s var(--ease-out), transform .5s var(--ease-out);
+}
+.hero__hint .icon { width: 1.05em; height: 1.05em; }
+.hero.is-motion .hero__hint .icon { animation: hero-nudge 1.6s var(--ease-in-out) infinite; }
+.hero--scroll .hero__hint .icon { animation-name: hero-nudge-y; }
+.hero__hint.is-hidden { opacity: 0; transform: translateY(6px); }
+@keyframes hero-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@keyframes hero-nudge-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* Медиа вместо иллюстрации */
+.hero__stage--media { width: min(88vw, 420px); }
+@media (min-width: 960px) { .hero__stage--media { width: min(100%, 520px); } }
+.hero__media {
+  position: relative; aspect-ratio: 4 / 5; overflow: hidden;
+  border-radius: var(--r-blob); box-shadow: var(--shadow-2);
+  background: var(--film-linear);
+}
+.hero.is-motion .hero__media { animation: hero-blob 18s var(--ease-in-out) infinite alternate-reverse; }
+.hero__media-el { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Иллюстрация (SVG) ---------- */
+.hd-line { stroke: var(--c-text); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+.hd-thin { stroke-width: 2.2; }
+.hd-fur { fill: #FFF9F3; }
+.hd-fur-2 { fill: #F7E9DC; }
+.hd-fur-light { fill: #FFFFFF; }
+.hd-shade { fill: #E6D9F2; opacity: .75; }
+.hd-shadow { fill: var(--c-text); opacity: .1; }
+.hd-ink { fill: var(--c-text); }
+.hd-white { fill: #FFFFFF; }
+.hd-stroke { fill: none; stroke: var(--c-text); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.hd-shine { fill: none; stroke: #FFFFFF; stroke-width: 7; stroke-linecap: round; opacity: .95; }
+.hd-shine--thin { stroke-width: 3.5; opacity: .75; }
+.hd-blush { fill: var(--c-accent-soft); }
+.hd-tongue { fill: #FF8DB8; }
+.hd-bow { fill: var(--c-accent); }
+.hd-spark { fill: var(--sun); stroke: var(--c-text); stroke-width: 2; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; }
+
+.hd-m-fur { fill: #E8DACC; }
+.hd-m-fur-2 { fill: #DACAB9; }
+.hd-m-strand { fill: none; stroke: var(--c-text); stroke-width: 2.2; stroke-linecap: round; }
+.hd-m-mat { fill: none; stroke: #9A806C; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.hd-m-speck { fill: #A88C77; }
+.hd-burr circle { fill: #9DB08A; stroke: var(--c-text); stroke-width: 2; }
+.hd-burr path { fill: none; stroke: var(--c-text); stroke-width: 2; stroke-linecap: round; }
+
+.hd-comb-spine { fill: url(#hd-comb-grad); stroke: var(--c-text); stroke-width: 3; }
+.hd-comb-teeth { fill: none; stroke: var(--c-text); stroke-width: 4.6; stroke-linecap: round; }
+.hd-comb-grip { fill: var(--c-accent); }
+.hd-comb-shine { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; opacity: .9; }
+.hd-comb-in { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* новогодняя шапочка */
+.hd-hat {
+  opacity: 0; transform: translateY(-30px) rotate(-10deg);
+  transform-box: fill-box; transform-origin: 30% 100%;
+  transition: opacity .35s var(--ease-out), transform .9s var(--ease-spring);
+}
+body.is-newyear .hd-hat { opacity: 1; transform: none; }
+/* в шапочке бантик не нужен: он прячется под неё */
+.hd-bowg { transition: opacity .3s var(--ease-out); }
+body.is-newyear .hd-bowg { opacity: 0; }
+.hd-hat-red { fill: var(--ny-cranberry); }
+.hd-hat-shade { fill: #FFFFFF; opacity: .18; }
+.hd-hat-white { fill: #FFFFFF; }
+
+/* живые мелочи (только при разрешённой анимации) */
+.hd-eye { transform-box: fill-box; transform-origin: 50% 50%; }
+.hero.is-motion .hd-eyes--after .hd-eye { animation: hd-blink 5.6s infinite; }
+.hero.is-motion .hd-eyes--after .hd-eye--r { animation-delay: .04s; }
+@keyframes hd-blink { 0%, 92%, 100% { transform: scaleY(1); } 94.5% { transform: scaleY(.1); } }
+.hero.is-motion .hd-spark { animation: hd-twinkle 2.6s var(--ease-in-out) infinite; animation-delay: var(--d, 0s); }
+@keyframes hd-twinkle { 0%, 100% { transform: scale(.6) rotate(0deg); opacity: .65; } 50% { transform: scale(1.05) rotate(18deg); opacity: 1; } }
+
+.hd-bowg { transform-box: fill-box; transform-origin: 50% 40%; }
+.hd-tail { transform-box: fill-box; transform-origin: 15% 85%; }
+.hero.is-motion .hero__groom.is-done .hd-bowg { animation: hd-bow .65s var(--ease-spring) 2; }
+.hero.is-motion .hero__groom.is-done .hd-after .hd-tail { animation: hd-wag .2s ease-in-out 8 alternate; }
+@keyframes hd-bow { 0%, 100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-10deg) scale(1.14); } 65% { transform: rotate(8deg) scale(1.05); } }
+@keyframes hd-wag { from { transform: rotate(-9deg); } to { transform: rotate(14deg); } }
+
+.hero.is-motion .hero__groom.is-inviting .hd-comb-in { animation: hd-invite 1.4s var(--ease-in-out) 3; }
+@keyframes hd-invite { 0%, 100% { transform: translateX(0) rotate(0); } 30% { transform: translateX(6px) rotate(2deg); } 60% { transform: translateX(-2px) rotate(-1deg); } }
+
+/* ---------- Вступление (после заставки) ---------- */
+.hero.is-pre .hero__w { opacity: 0; filter: blur(12px); transform: translateY(.42em) scale(.97); }
+.hero.is-pre .hero__lead,
+.hero.is-pre .hero__rating { opacity: 0; filter: blur(6px); transform: translateY(14px); }
+.hero.is-pre .hero__actions > * { opacity: 0; transform: scale(.72); }
+.hero.is-pre .hero__stage { opacity: 0; transform: translateY(28px) scale(.95); }
+
+.hero.is-intro .hero__w {
+  transition: opacity .75s var(--ease-out), filter .95s var(--ease-out), transform .95s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 75ms);
+}
+.hero.is-intro .hero__lead { transition: opacity .8s var(--ease-out), filter .8s var(--ease-out), transform .8s var(--ease-out); transition-delay: .38s; }
+.hero.is-intro .hero__actions > * { transition: opacity .45s var(--ease-out), transform .85s var(--ease-spring); transition-delay: calc(.55s + var(--i, 0) * 100ms); }
+.hero.is-intro .hero__rating { transition: opacity .7s var(--ease-out), filter .7s var(--ease-out), transform .7s var(--ease-out); transition-delay: .8s; }
+.hero.is-intro .hero__stage { transition: opacity .9s var(--ease-out), transform 1.15s var(--ease-out); transition-delay: .12s; }
+
+/* ---------- Новогодний штрих ---------- */
+body.is-newyear .hero::before { background: radial-gradient(closest-side, rgba(226,176,68,.22), transparent 72%); }
+body.is-newyear .hero__tag--after { background: var(--c-accent); }
+
+/* ---------- Без анимации ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero__foam, .hero__media { animation: none !important; }
+}

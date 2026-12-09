@@ -1,0 +1,350 @@
+/* =====================================================================
+   ЛиЛу — глобальные эффекты (assets/js/modules/fx.js)
+   Заставка «пена», появления [data-reveal], курсор-пузырь со следами
+   лапок, панель «Удобное чтение», кнопка «Наверх», полоса прогресса.
+   ===================================================================== */
+
+/* ---------- Заставка ---------- */
+.fx-preloader { overflow: visible; will-change: transform; }
+/* пенная волна на нижнем крае шторки: видна, когда экран «смывается» вверх */
+.fx-preloader::after {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 112px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 7% 66px, #fff 0 4px, rgba(199,184,255,.8) 5px 6px, transparent 7px),
+    radial-gradient(circle at 15% 92px, #fff 0 6px, rgba(255,154,203,.7) 7px 8px, transparent 9px),
+    radial-gradient(circle at 26% 100px, #fff 0 3px, rgba(155,232,218,.85) 4px 5px, transparent 6px),
+    radial-gradient(circle at 38% 74px, #fff 0 8px, rgba(199,184,255,.7) 9px 10px, transparent 11px),
+    radial-gradient(circle at 49% 40px, #fff 0 4px, rgba(255,230,163,.9) 5px 6px, transparent 7px),
+    radial-gradient(circle at 57% 34px, #fff 0 7px, rgba(255,154,203,.7) 8px 9px, transparent 10px),
+    radial-gradient(circle at 69% 58px, #fff 0 3px, rgba(155,232,218,.85) 4px 5px, transparent 6px),
+    radial-gradient(circle at 79% 86px, #fff 0 6px, rgba(199,184,255,.75) 7px 8px, transparent 9px),
+    radial-gradient(circle at 88% 82px, #fff 0 4px, rgba(255,154,203,.7) 5px 6px, transparent 7px),
+    radial-gradient(circle at 96% 64px, #fff 0 5px, rgba(255,230,163,.9) 6px 7px, transparent 8px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 112' preserveAspectRatio='none'%3E%3Cpath fill='%23F8F5FB' d='M0 0H1440V60C1360 82 1300 94 1200 88C1080 80 1000 30 860 28C760 26 700 52 600 56C480 60 420 104 300 104C200 104 120 88 0 64Z'/%3E%3C/svg%3E") center top / 100% 100% no-repeat;
+}
+.fx-preloader__mark {
+  position: relative; display: inline-block; isolation: isolate;
+  padding: .08em .04em;
+  transition: transform .42s cubic-bezier(.76, 0, .24, 1), opacity .3s ease;
+}
+.fx-pre__base { display: block; }
+/* «Ёмкость» с волнистым верхом поднимается снизу (transform — на видеокарте, не дёргается во время загрузки),
+   а текст внутри смещается навстречу и остаётся на месте: радужная плёнка наполняет буквы снизу вверх. */
+.fx-pre__liquid {
+  position: absolute; inset: -.12em -.04em -.24em; /* шире строки: не срезаем хвост «у» */
+  display: block; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'%3E%3Cpath d='M0 9C33 1 67 1 100 9S167 17 200 9V100H0Z'/%3E%3C/svg%3E");
+          mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'%3E%3Cpath d='M0 9C33 1 67 1 100 9S167 17 200 9V100H0Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 50% 100%; mask-size: 50% 100%;
+  -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x;
+  transform: translate3d(0, 100%, 0);
+}
+.fx-pre__fill {
+  display: block; padding: .2em .08em .32em; /* совпадает с базовым слоем */
+  color: transparent;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle, rgba(255,255,255,.6) 0 1px, transparent 2px),
+    linear-gradient(115deg, #D4127A 0%, #B45AE6 30%, #6F9BFF 52%, #2FBFA3 76%, #FFC94D 100%);
+  background-size: 23px 29px, 17px 19px, 100% 100%;
+  background-position: 3px 4px, 11px 11px, 0 0;
+  -webkit-background-clip: text; background-clip: text;
+  transform: translate3d(0, -100%, 0);
+}
+.fx-preloader.is-filling .fx-pre__liquid { animation: fx-pre-liquid .56s cubic-bezier(.42, 0, .3, 1) .03s both; }
+.fx-preloader.is-filling .fx-pre__fill { animation: fx-pre-counter .56s cubic-bezier(.42, 0, .3, 1) .03s both; }
+@keyframes fx-pre-liquid { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes fx-pre-counter { from { transform: translate3d(0, -100%, 0); } to { transform: translate3d(0, 0, 0); } }
+/* три пузыря всплывают и лопаются */
+.fx-pre__bubbles { position: absolute; left: 0; right: 0; bottom: 10%; height: 0; pointer-events: none; }
+.fx-pre__bubble {
+  position: absolute; left: var(--x); bottom: 0;
+  width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2);
+  border-radius: 50%; opacity: 0;
+}
+.fx-pre__bubble::before,
+.fx-top::before,
+.fx-cursor__film {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 200deg, #FF9ACB, #C7B8FF, #9BE8DA, #FFE6A3, #FF9ACB);
+  -webkit-mask-image: radial-gradient(circle closest-side, rgba(0,0,0,.16) 0 70%, #000 86%);
+          mask-image: radial-gradient(circle closest-side, rgba(0,0,0,.16) 0 70%, #000 86%);
+}
+.fx-pre__bubble::after {
+  content: ""; position: absolute; left: 20%; top: 16%; width: 28%; height: 18%;
+  border-radius: 50%; background: rgba(255,255,255,.95); transform: rotate(-32deg);
+}
+.fx-preloader.is-filling .fx-pre__bubble { animation: fx-pre-bubble .82s cubic-bezier(.3, .6, .4, 1) var(--d) both; }
+@keyframes fx-pre-bubble {
+  0%   { opacity: 0; transform: translate3d(0, .3em, 0) scale(.35); }
+  18%  { opacity: 1; }
+  72%  { opacity: 1; transform: translate3d(var(--sx), -1.15em, 0) scale(1); }
+  86%  { opacity: .9; transform: translate3d(var(--sx), -1.3em, 0) scale(1.3); }
+  100% { opacity: 0; transform: translate3d(var(--sx), -1.34em, 0) scale(1.6); }
+}
+/* «смывание» вверх */
+.fx-preloader.is-leaving {
+  transform: translate3d(0, calc(-100% - 114px), 0);
+  transition: transform .46s cubic-bezier(.76, 0, .24, 1);
+}
+.fx-preloader.is-leaving .fx-preloader__mark { transform: translate3d(0, -12vh, 0) scale(.94); opacity: 0; }
+/* повторный визит в этой сессии — быстрое исчезновение */
+.fx-preloader.fx-pre--quick::after { display: none; }
+.fx-preloader.fx-pre--quick.is-leaving { transform: none; opacity: 0; transition: opacity .24s ease; }
+
+/* ---------- Появления [data-reveal] (скрытие только под html.fx-ready) ---------- */
+html.fx-ready [data-reveal]:not([data-reveal="foam"]):not([data-reveal="comb"]):not([data-reveal="pop"]):not([data-reveal="stagger"]):not(.is-revealing):not(.is-revealed) {
+  opacity: 0; transform: translate3d(0, 28px, 0);
+}
+html.fx-ready [data-reveal="foam"]:not(.is-revealing):not(.is-revealed) {
+  opacity: 0; transform: scale(.86); filter: blur(12px);
+  clip-path: circle(22% at 50% 60%);
+}
+html.fx-ready [data-reveal="pop"]:not(.is-revealing):not(.is-revealed) {
+  opacity: 0; transform: scale(.62) translate3d(0, 14px, 0);
+}
+/* Зубцы «гребня» чуть заходят внутрь элемента: если обрезать его целиком, Chrome считает элемент
+   невидимым и IntersectionObserver молчит. Полоска не видна — opacity: 0 до начала взмаха. */
+html.fx-ready [data-reveal="comb"]:not(.is-revealing):not(.is-revealed) {
+  opacity: 0;
+  clip-path: polygon(-20% -10%, 3% -10%, -6% 2%, 0% 14%, -9% 26%, 2% 38%, -7% 50%, -1% 62%, -8% 74%, 1% 86%, -5% 98%, 3% 110%, -20% 110%);
+}
+html.fx-ready [data-reveal].is-revealing {
+  transition-property: opacity, transform, filter, clip-path;
+  transition-duration: .8s, .95s, .85s, 1s;
+  transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-in-out);
+  transition-delay: var(--reveal-delay, 0s);
+  will-change: opacity, transform;
+}
+html.fx-ready [data-reveal="foam"].is-revealing {
+  clip-path: circle(86% at 50% 60%);
+  transition-duration: .7s, 1s, .9s, .95s;
+  will-change: opacity, transform, filter, clip-path;
+}
+html.fx-ready [data-reveal="pop"].is-revealing {
+  transition-duration: .35s, .78s, .35s, .35s;
+  transition-timing-function: ease-out, var(--ease-spring), ease-out, ease-out;
+}
+html.fx-ready [data-reveal="comb"].is-revealing {
+  clip-path: polygon(-20% -10%, 118% -10%, 109% 2%, 115% 14%, 106% 26%, 117% 38%, 108% 50%, 114% 62%, 107% 74%, 116% 86%, 110% 98%, 118% 110%, -20% 110%);
+  transition-duration: .3s, .3s, .3s, 1.05s;
+  will-change: clip-path;
+}
+/* stagger: дети по очереди (эффект детей — data-reveal-child, по умолчанию мягкий подъём) */
+html.fx-ready [data-reveal="stagger"]:not(.is-revealing):not(.is-revealed) > :not([data-reveal]) {
+  opacity: 0; transform: translate3d(0, 24px, 0);
+}
+html.fx-ready [data-reveal="stagger"][data-reveal-child="pop"]:not(.is-revealing):not(.is-revealed) > :not([data-reveal]) {
+  opacity: 0; transform: scale(.62) translate3d(0, 12px, 0);
+}
+html.fx-ready [data-reveal="stagger"][data-reveal-child="foam"]:not(.is-revealing):not(.is-revealed) > :not([data-reveal]) {
+  opacity: 0; transform: scale(.86); filter: blur(10px); clip-path: circle(22% at 50% 60%);
+}
+html.fx-ready [data-reveal="stagger"][data-reveal-child="comb"]:not(.is-revealing):not(.is-revealed) > :not([data-reveal]) {
+  opacity: 1; transform: none;
+  clip-path: polygon(-20% -10%, -6% -10%, -15% 2%, -9% 14%, -18% 26%, -7% 38%, -16% 50%, -10% 62%, -17% 74%, -8% 86%, -14% 98%, -6% 110%, -20% 110%);
+}
+html.fx-ready [data-reveal="stagger"].is-revealing > :not([data-reveal]) {
+  transition-property: opacity, transform, filter, clip-path;
+  transition-duration: .7s, .9s, .8s, 1.05s;
+  transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-in-out);
+  transition-delay: var(--reveal-delay, 0s);
+}
+html.fx-ready [data-reveal="stagger"][data-reveal-child="pop"].is-revealing > :not([data-reveal]) {
+  transition-duration: .35s, .78s, .35s, .35s;
+  transition-timing-function: ease-out, var(--ease-spring), ease-out, ease-out;
+}
+html.fx-ready [data-reveal="stagger"][data-reveal-child="foam"].is-revealing > :not([data-reveal]) { clip-path: circle(86% at 50% 60%); }
+html.fx-ready [data-reveal="stagger"][data-reveal-child="comb"].is-revealing > :not([data-reveal]) {
+  clip-path: polygon(-20% -10%, 118% -10%, 109% 2%, 115% 14%, 106% 26%, 117% 38%, 108% 50%, 114% 62%, 107% 74%, 116% 86%, 110% 98%, 118% 110%, -20% 110%);
+}
+/* страховка: без движения и при печати всё видно сразу */
+@media (prefers-reduced-motion: reduce), print {
+  html.fx-ready [data-reveal]:not(.is-revealed),
+  html.fx-ready [data-reveal="stagger"]:not(.is-revealed) > * { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
+}
+html.a11y-no-motion.fx-ready [data-reveal]:not(.is-revealed),
+html.a11y-no-motion.fx-ready [data-reveal="stagger"]:not(.is-revealed) > * { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
+
+/* ---------- Курсор: чернильная точка + пузырь ---------- */
+html.fx-has-cursor, html.fx-has-cursor * { cursor: none !important; }
+html.fx-has-cursor :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"], [type="image"]), textarea, [contenteditable]:not([contenteditable="false"]), [contenteditable]:not([contenteditable="false"]) *) { cursor: text !important; }
+html.fx-has-cursor select { cursor: pointer !important; }
+
+.fx-cursor { position: fixed; left: 0; top: 0; z-index: var(--z-cursor); pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+.fx-cursor.is-visible { opacity: 1; }
+.fx-cursor.is-native { opacity: 0; transition-duration: .12s; }
+.fx-cursor__dot {
+  position: fixed; left: 0; top: 0; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+  border-radius: 50%; background: var(--c-text); box-shadow: 0 0 0 1.5px rgba(255,255,255,.85);
+  transition: scale .25s var(--ease-out), opacity .2s ease;
+  will-change: transform;
+}
+.fx-cursor__ring { position: fixed; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; will-change: transform; }
+.fx-cursor__scale { position: absolute; inset: 0; border-radius: 50%; transition: transform .45s var(--ease-spring); }
+.fx-cursor__scale::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: rgba(255,255,255,.92); opacity: 0; transition: opacity .25s ease;
+}
+.fx-cursor__film { background: var(--film); }
+.fx-cursor__scale::after {
+  content: ""; position: absolute; left: 22%; top: 15%; width: 24%; height: 15%;
+  border-radius: 50%; background: rgba(255,255,255,.95); transform: rotate(-32deg);
+}
+.fx-cursor__label {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) scale(.6); opacity: 0;
+  font: 650 .75rem/1 var(--font-body); letter-spacing: .01em; color: var(--ink); white-space: nowrap;
+  transition: opacity .2s ease, transform .35s var(--ease-spring);
+}
+.fx-cursor.is-hover .fx-cursor__scale { transform: scale(1.6); }
+.fx-cursor.is-hover .fx-cursor__dot { scale: .5; }
+.fx-cursor.is-label .fx-cursor__scale { transform: scale(2.55); }
+.fx-cursor.is-label .fx-cursor__scale::before { opacity: 1; }
+.fx-cursor.is-label .fx-cursor__label { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.fx-cursor.is-label .fx-cursor__dot { opacity: 0; }
+.fx-cursor.is-down .fx-cursor__scale { transform: scale(.8); }
+.fx-cursor.is-hover.is-down .fx-cursor__scale { transform: scale(1.32); }
+.fx-cursor.is-label.is-down .fx-cursor__scale { transform: scale(2.25); }
+
+/* следы лапок */
+.fx-paws { position: fixed; inset: 0; z-index: calc(var(--z-cursor) - 1); pointer-events: none; overflow: hidden; }
+.fx-paw { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; color: var(--c-accent); opacity: 0; }
+.fx-paw svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+
+/* ---------- Панель «Удобное чтение» ---------- */
+.fx-a11y {
+  position: fixed; z-index: 96;
+  top: calc(var(--header-h) + 10px);
+  right: max(var(--gutter), calc((100vw - var(--container)) / 2));
+  width: min(380px, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100vh - var(--header-h) - 24px); overflow: auto; overscroll-behavior: contain;
+  padding: 1.25rem 1.25rem 1.1rem;
+  border: 1px solid var(--c-line); border-radius: var(--r-l);
+  background: var(--c-surface); color: var(--c-text);
+  box-shadow: var(--shadow-2);
+  transform-origin: top right;
+  opacity: 0; transform: translate3d(0, -8px, 0) scale(.94);
+  transition: opacity .22s var(--ease-out), transform .45s var(--ease-spring);
+}
+.fx-a11y.is-open { opacity: 1; transform: none; }
+.fx-a11y__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.fx-a11y__title { font-family: var(--font-display); font-size: 1.65rem; line-height: 1.1; letter-spacing: -.01em; }
+.fx-a11y__close {
+  width: 44px; height: 44px; flex: none; border-radius: 50%;
+  display: grid; place-items: center; background: var(--c-bg-alt); color: var(--c-text);
+  transition: transform var(--t-med) var(--ease-spring), background-color var(--t-fast);
+}
+.fx-a11y__close:hover { transform: rotate(90deg); background: var(--c-accent-soft); }
+.fx-a11y__group { border: 0; padding: 0; margin: 0 0 .9rem; min-width: 0; }
+.fx-a11y__legend { padding: 0; margin-bottom: .5rem; font-size: .9375rem; font-weight: 650; }
+.fx-a11y__seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: var(--r-m); background: var(--c-bg-alt); }
+.fx-a11y__opt { position: relative; display: block; }
+.fx-a11y__opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fx-a11y__opt span {
+  display: grid; place-items: center; align-content: center; gap: .3rem;
+  min-height: 72px; padding: .45rem .3rem; border-radius: calc(var(--r-m) - 5px);
+  font-size: .8125rem; font-weight: 600; line-height: 1.2; text-align: center; color: var(--c-text-2);
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.fx-a11y__opt b { font-family: var(--font-display); font-weight: 400; line-height: 1; color: var(--c-text); }
+.fx-a11y__opt:nth-child(1) b { font-size: 1.1rem; }
+.fx-a11y__opt:nth-child(2) b { font-size: 1.45rem; }
+.fx-a11y__opt:nth-child(3) b { font-size: 1.85rem; }
+.fx-a11y__opt input:hover + span { color: var(--c-text); }
+.fx-a11y__opt input:checked + span { background: var(--c-surface); color: var(--c-text); box-shadow: var(--shadow-1); }
+.fx-a11y__opt input:focus-visible + span { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.fx-a11y__switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  width: 100%; min-height: 56px; padding: .55rem .25rem .55rem 0; text-align: left;
+  border-top: 1px solid var(--c-line);
+}
+.fx-a11y__sw-text { display: grid; gap: .1rem; }
+.fx-a11y__sw-title { font-size: 1rem; font-weight: 600; }
+.fx-a11y__sw-hint { font-size: .8125rem; color: var(--c-text-2); line-height: 1.35; }
+.fx-switch {
+  position: relative; flex: none; width: 52px; height: 32px; border-radius: 999px;
+  background: var(--c-line-strong); transition: background-color .2s ease;
+}
+.fx-switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(42,21,48,.3);
+  transition: transform .4s var(--ease-spring);
+}
+.fx-a11y__switch[aria-checked="true"] .fx-switch { background: var(--c-accent); }
+.fx-a11y__switch[aria-checked="true"] .fx-switch::after { transform: translateX(20px); }
+.fx-a11y__switch:disabled { cursor: not-allowed; }
+.fx-a11y__switch:disabled .fx-switch { opacity: .45; }
+.fx-a11y__foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .6rem; padding-top: .9rem; border-top: 1px solid var(--c-line); }
+.fx-a11y__note { font-size: .8125rem; color: var(--c-text-2); line-height: 1.4; }
+@media (max-width: 640px) {
+  .fx-a11y {
+    top: auto; bottom: 0; left: 0; right: 0; width: 100%;
+    max-height: 88vh;
+    border-radius: var(--r-l) var(--r-l) 0 0; border-bottom: 0;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    transform-origin: bottom center; transform: translate3d(0, 100%, 0);
+    transition: opacity .2s var(--ease-out), transform .45s var(--ease-out);
+  }
+  .fx-a11y.is-open { transform: none; }
+}
+
+/* ---------- Кнопка «Наверх»: пузырь с кольцом прогресса ---------- */
+.fx-top {
+  position: fixed; z-index: calc(var(--z-float) - 1);
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom) + var(--floatbar-h, 0px));
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--c-text);
+  background: rgba(255, 255, 255, .78);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-1);
+  visibility: hidden; opacity: 0; transform: translate3d(0, 18px, 0) scale(.4);
+  transition: opacity .3s var(--ease-out), transform .55s var(--ease-spring), visibility 0s linear .55s;
+}
+.fx-top.is-visible {
+  visibility: visible; opacity: 1; transform: none;
+  transition: opacity .3s var(--ease-out), transform .55s var(--ease-spring), visibility 0s;
+}
+.fx-top::before { opacity: .55; }
+.fx-top::after {
+  content: ""; position: absolute; left: 21%; top: 15%; width: 22%; height: 13%;
+  border-radius: 50%; background: rgba(255,255,255,.95); transform: rotate(-32deg); pointer-events: none;
+}
+.fx-top__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.fx-top__track { fill: none; stroke: var(--c-line); stroke-width: 2.5; }
+.fx-top__progress { fill: none; stroke: url(#fx-top-film); stroke-width: 3; stroke-linecap: round; }
+.fx-top__s1 { stop-color: #D4127A; } .fx-top__s2 { stop-color: #A996FF; } .fx-top__s3 { stop-color: #34C3A6; } .fx-top__s4 { stop-color: #FFC94D; }
+body.is-newyear .fx-top__s1 { stop-color: #C2183F; } body.is-newyear .fx-top__s2 { stop-color: #E2B044; }
+body.is-newyear .fx-top__s3 { stop-color: #0E5A45; } body.is-newyear .fx-top__s4 { stop-color: #E2B044; }
+.fx-top .icon { position: relative; width: 22px; height: 22px; transition: transform .4s var(--ease-spring); }
+.fx-top:hover .icon { transform: translateY(-3px); }
+.fx-top.is-visible:hover { animation: fx-wobble .7s var(--ease-out); }
+.fx-top:active { scale: .92; }
+html.has-cookie-banner .fx-top { visibility: hidden; opacity: 0; }
+@keyframes fx-wobble {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.09, .93); }
+  50% { transform: scale(.95, 1.06); }
+  75% { transform: scale(1.03, .98); }
+}
+
+/* ---------- Полоса прогресса прокрутки ---------- */
+.fx-progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: calc(var(--z-header) + 1); pointer-events: none; }
+.fx-progress__bar { height: 100%; background: var(--film-linear); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
+
+/* ---------- Контраст, печать, служебное ---------- */
+html.a11y-contrast .fx-progress__bar { background: var(--c-text); }
+html.a11y-contrast .fx-top { background: #fff; border: 2px solid #000; }
+html.a11y-contrast .fx-top::before, html.a11y-contrast .fx-top::after { display: none; }
+html.a11y-contrast .fx-top__progress { stroke: #000; }
+html.a11y-contrast .fx-a11y { border: 2px solid #000; }
+html.a11y-contrast .fx-a11y__seg { border: 2px solid #000; }
+html.a11y-contrast .fx-a11y__opt input:checked + span { background: #000; color: #fff; box-shadow: none; }
+html.a11y-contrast .fx-a11y__opt input:checked + span b { color: #fff; }
+#main:focus { outline: none; }
+@media print {
+  .fx-cursor, .fx-paws, .fx-a11y, .fx-top, .fx-progress, .fx-preloader { display: none !important; }
+}

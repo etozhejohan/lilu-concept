@@ -1,0 +1,456 @@
+/* =====================================================================
+   ЛиЛу — секция «Видео из салона» (#video)
+   Тёмная сливовая полоса-«кинозал» с пенными волнами по краям.
+   Ролики 9:16, кнопка — радужный мыльный пузырь, при наведении
+   выглядывает фен и по кадру бежит тёплый воздух.
+   Все классы начинаются с .video… / .video-section / .video-modal / .video-player
+   ===================================================================== */
+
+.video-section {
+  --video-band: var(--c-ink-band);
+  --video-card-w: clamp(196px, 62vw, 260px);
+  /* Светлый текст на тёмной полосе: переопределяем семантику внутри секции */
+  --c-text: var(--c-on-ink-band);
+  --c-text-2: rgba(255, 244, 250, .76);
+  --c-text-3: rgba(255, 244, 250, .58);
+  --c-line: rgba(255, 244, 250, .16);
+  --c-line-strong: rgba(255, 244, 250, .34);
+  --c-focus: var(--fuchsia-soft);
+  position: relative;
+  z-index: 1;               /* пенные волны ложатся поверх соседних секций */
+  background: var(--video-band);
+  color: var(--c-text);
+}
+@media (min-width: 900px) {
+  .video-section { --video-card-w: clamp(220px, 21vw, 300px); }
+}
+
+/* ---------- Пенные волны сверху и снизу ---------- */
+.video__wave {
+  position: absolute; left: 0; display: block;
+  width: 100%; height: clamp(22px, 4vw, 56px);
+  fill: var(--video-band);
+  pointer-events: none;
+}
+.video__wave .o { fill: none; stroke: var(--video-band); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.video__wave--top { bottom: calc(100% - 1px); }
+.video__wave--bottom { top: calc(100% - 1px); transform: scale(-1, -1); }
+
+/* ---------- Пузыри в глубине полосы ---------- */
+.video__bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.video__bg i {
+  position: absolute; left: var(--x); bottom: -70px;
+  width: var(--s); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.4), rgba(255,255,255,.06) 38%, rgba(255,255,255,0) 62%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset -4px -6px 10px rgba(169,150,255,.22), inset 4px 5px 8px rgba(155,232,218,.16);
+  opacity: 0;
+  --peak: .75;
+  animation: video-rise var(--d) linear infinite;
+  animation-delay: var(--delay);
+  animation-play-state: paused;
+}
+.video-section.is-onscreen .video__bg i { animation-play-state: running; }
+@media (max-width: 699px) {
+  .video__bg i:nth-child(n+2):nth-child(-n+6) { display: none; }
+}
+
+/* ---------- Шапка секции ---------- */
+.video { position: relative; z-index: 1; }
+.video__head { margin-bottom: clamp(1.25rem, 3.5vw, 2.25rem); }
+.video__head .section__head { margin-bottom: 0; }
+
+/* ---------- Управление: стрелки и полоса прокрутки ---------- */
+.video__controls {
+  display: flex; align-items: center; gap: var(--s-4) var(--s-5);
+  margin-top: clamp(1rem, 3vw, 1.75rem);
+}
+.video__nav { display: none; gap: .6rem; flex: none; }
+.video.has-overflow .video__nav { display: flex; }
+@media (hover: none), (pointer: coarse) {
+  .video.has-overflow .video__nav { display: none; }
+}
+
+/* ---------- Лента ---------- */
+.video__viewport {
+  --bleed: max(var(--gutter), calc((100% - var(--container)) / 2));
+  overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--bleed);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-block: 1.25rem 1.75rem;
+  margin-block: -1.25rem -1.75rem;
+}
+.video__viewport::-webkit-scrollbar { display: none; }
+.video__viewport > .video__track {
+  display: flex; align-items: flex-start;
+  gap: clamp(.875rem, 2vw, 1.5rem);
+  width: max-content;
+  margin: 0; padding: 0 var(--bleed);
+  list-style: none;
+}
+.video__item { flex: none; width: var(--video-card-w); scroll-snap-align: start; }
+
+@media (hover: hover) and (pointer: fine) {
+  .video__viewport { scroll-snap-type: x proximity; }
+  .video.has-overflow .video__viewport { cursor: grab; }
+  .video.is-dragging .video__viewport { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .video.is-dragging .video__card { pointer-events: none; }
+}
+
+/* ---------- Карточка ---------- */
+.video__card {
+  display: grid; gap: .9rem; width: 100%;
+  text-align: left; color: inherit;
+  border-radius: var(--r-m);
+  -webkit-tap-highlight-color: transparent;
+}
+.video__card:focus-visible { outline-offset: 6px; }
+.video__media {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--r-m);
+  background: #3B2142;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 28px 60px -30px rgba(0,0,0,.7);
+  transform: translateZ(0);
+  transition: transform .6s var(--ease-spring), box-shadow .6s var(--ease-out);
+}
+.video__media:not(.video__ph)::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(42,21,48,.2), rgba(42,21,48,0) 55%),
+    linear-gradient(180deg, rgba(42,21,48,0) 58%, rgba(42,21,48,.42));
+}
+.video__layer { position: absolute; inset: 0; display: block; }
+.video__poster, .video__preview {
+  position: absolute; inset: 0; display: block;
+  width: 100%; height: 100%; object-fit: cover;
+}
+.video__poster { transition: transform 1.4s var(--ease-out); }
+.video__preview { opacity: 0; transition: opacity .45s var(--ease-out); }
+.video__card.is-previewing .video__preview { opacity: 1; }
+
+/* Постер без картинки для роликов VK/Rutube/YouTube */
+.video__poster--brand {
+  display: grid; align-content: end; justify-items: center; gap: .5rem;
+  padding: 1rem 1rem 1.4rem;
+  background: var(--film-linear);
+  color: var(--ink);
+  font-weight: 650; font-size: 1rem; text-align: center;
+}
+.video__poster--brand::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 28% 22%, rgba(255,255,255,.72), transparent 42%),
+              radial-gradient(circle at 78% 84%, rgba(255,255,255,.42), transparent 40%);
+}
+.video__poster--brand > * { position: relative; }
+
+/* Подпись длительности/площадки */
+.video__badge {
+  position: absolute; left: .7rem; top: .7rem; z-index: 3;
+  padding: .2rem .6rem; border-radius: var(--r-pill);
+  background: rgba(42,21,48,.58);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: #fff; font-size: .8125rem; font-weight: 600; line-height: 1.4;
+}
+.video__badge--time { left: auto; right: .7rem; font-variant-numeric: tabular-nums; }
+
+.video__meta { display: grid; gap: .15rem; padding-inline: .2rem; }
+.video__title { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+
+/* ---------- Кнопка-пузырь ---------- */
+.video__play {
+  position: absolute; left: 50%; top: 50%; z-index: 2;
+  width: clamp(58px, 30%, 84px); aspect-ratio: 1;
+  translate: -50% -50%;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.85), rgba(255,255,255,.2) 32%, rgba(255,255,255,.06) 58%, rgba(255,255,255,.18) 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255,255,255,.5),
+    inset -6px -10px 18px rgba(169,150,255,.38),
+    inset 6px 8px 14px rgba(155,232,218,.28),
+    0 12px 30px -10px rgba(0,0,0,.5);
+  -webkit-backdrop-filter: blur(6px) saturate(1.35); backdrop-filter: blur(6px) saturate(1.35);
+  animation: video-bob 5.4s var(--ease-in-out) infinite alternate;
+  animation-delay: calc(var(--i, 0) * -1.7s);
+  transition: scale .55s var(--ease-spring);
+}
+.video__play::before {
+  /* радужная плёнка по краю пузыря */
+  content: ""; position: absolute; inset: -3px; padding: 3px;
+  border-radius: inherit;
+  background: var(--film);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: .9;
+  animation: video-spin 9s linear infinite;
+}
+.video__play .video__play-icon {
+  width: 36%; height: 36%; margin-left: 8%;
+  fill: currentColor; stroke: none;
+  filter: drop-shadow(0 2px 6px rgba(42,21,48,.35));
+}
+.video__ring {
+  position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px);
+  transform: rotate(-90deg); pointer-events: none; overflow: visible;
+  opacity: 0; transition: opacity .3s var(--ease-out);
+}
+.video__ring circle { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.video__card.is-previewing .video__ring { opacity: 1; }
+.video__cap { display: none; }
+
+/* ---------- Тёплый воздух фена ---------- */
+.video__air { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.video__shimmer {
+  position: absolute; top: -10%; bottom: -10%; left: 0; width: 50%;
+  background: linear-gradient(100deg, rgba(255,214,184,0) 0%, rgba(255,226,204,.34) 44%, rgba(255,242,232,.52) 52%, rgba(255,214,184,0) 100%);
+  filter: blur(12px);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateX(-120%) skewX(-14deg);
+}
+.video__gust {
+  position: absolute; left: 25%; top: 20%; width: 72%; height: 22%;
+  overflow: visible; opacity: 0; transition: opacity .4s var(--ease-out);
+}
+.video__gust path {
+  fill: none; stroke: rgba(255,255,255,.88); stroke-width: 2.4; stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 38 128; stroke-dashoffset: 166;
+}
+.video__dryer {
+  position: absolute; left: 5%; top: 30%;
+  width: 22%; aspect-ratio: 1; display: grid; place-items: center;
+  color: #fff; opacity: 0;
+  transform: translate(-135%, -50%) rotate(-20deg);
+  transition: transform .6s var(--ease-spring), opacity .35s var(--ease-out);
+  filter: drop-shadow(0 4px 10px rgba(42,21,48,.5));
+}
+.video__dryer .icon { width: 100%; height: 100%; stroke-width: 1.8; }
+
+@media (hover: hover) and (pointer: fine) {
+  .video__card:not(.video__card--empty):hover .video__media {
+    transform: translateY(-6px) rotate(-.6deg);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 40px 80px -32px rgba(0,0,0,.75), 0 18px 50px -24px rgba(212,18,122,.55);
+  }
+  .video__card:hover .video__play { scale: 1.16; }
+  .video__card:hover .video__poster { transform: scale(1.07); }
+  .video__card:hover .video__layer { animation: video-haze 2.4s var(--ease-in-out) infinite; }
+  .video__card:hover .video__dryer { opacity: 1; transform: translate(0, -50%) rotate(0deg); }
+  .video__card:hover .video__gust { opacity: 1; }
+  .video__card:hover .video__gust path { animation: video-gust 1.3s linear infinite; }
+  .video__card:hover .video__gust path:nth-child(2) { animation-delay: -.45s; }
+  .video__card:hover .video__gust path:nth-child(3) { animation-delay: -.9s; }
+  .video__card:hover .video__shimmer { animation: video-heat 2.4s var(--ease-in-out) infinite; }
+}
+.video__card:focus-visible .video__play { scale: 1.12; }
+.video__card:not(.video__card--empty):active .video__media { transform: scale(.98); }
+
+/* ---------- Заглушка «Видео скоро появится» ---------- */
+.video__media.video__ph {
+  display: grid; place-content: center; justify-items: center; gap: .6rem;
+  padding: 1.25rem 2rem;
+  color: var(--ink); text-align: center;
+  background: var(--film-linear);
+  background-size: 180% 180%;
+  animation: video-film 12s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.video-section.is-onscreen .video__ph { animation-play-state: running; }
+.video__ph-icon {
+  width: 64px; height: 64px; display: grid; place-items: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.55);
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.85), 0 10px 24px -14px rgba(42,21,48,.45);
+}
+.video__ph-icon .icon { width: 28px; height: 28px; }
+.video__ph-text { max-width: 14ch; font-size: .9375rem; font-weight: 600; line-height: 1.35; }
+.video__ph-perf {
+  /* перфорация киноплёнки по краям */
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.7) 3.2px, rgba(255,255,255,0) 3.9px) 0 0 / 18px 22px repeat-y,
+    radial-gradient(circle, rgba(255,255,255,.7) 3.2px, rgba(255,255,255,0) 3.9px) 100% 0 / 18px 22px repeat-y;
+}
+
+/* ---------- Полоса прокрутки ленты ---------- */
+.video__progress {
+  position: relative; overflow: hidden; flex: 1 1 auto;
+  max-width: 420px; height: 4px; border-radius: 4px;
+  background: var(--c-line);
+}
+.video__progress-bar {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 30%;
+  border-radius: inherit;
+  background: var(--film-linear);
+  transition: width .3s var(--ease-out);
+}
+
+/* ---------- Широкий экран: заголовок слева, лента справа «уходит» под него ---------- */
+@media (min-width: 1100px) {
+  .video-section { --video-card-w: clamp(220px, 18.4vw, 290px); }
+  .video {
+    --headw: clamp(260px, 23vw, 340px);
+    --colgap: clamp(2rem, 3.5vw, 3.5rem);
+    display: grid; grid-template-columns: minmax(0, 1fr);
+  }
+  .video > * { grid-area: 1 / 1; }
+  .video__head, .video__controls { position: relative; z-index: 2; pointer-events: none; }
+  .video__head > *, .video__controls > * { pointer-events: auto; }
+  .video__head { align-self: start; margin-bottom: 0; }
+  .video__intro { max-width: var(--headw); }
+  .video__controls { align-self: end; margin-top: 0; padding-bottom: 3.2rem; flex-wrap: wrap; }
+  .video__controls > * { max-width: var(--headw); }
+  .video__progress { flex: 0 0 min(100%, var(--headw)); }
+  .video__viewport {
+    --lane: calc(var(--bleed) + var(--headw) + var(--colgap));
+    scroll-padding-inline: var(--lane) var(--bleed);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent calc(var(--lane) - 64px), #000 calc(var(--lane) - 6px));
+            mask-image: linear-gradient(90deg, transparent 0, transparent calc(var(--lane) - 64px), #000 calc(var(--lane) - 6px));
+  }
+  .video__viewport > .video__track { padding-left: var(--lane); }
+}
+
+/* ---------- Модальный плеер ---------- */
+.l-modal.video-modal { --c-focus: var(--fuchsia-soft); background: rgba(22, 10, 26, .9); }
+.l-modal.video-modal .l-modal__panel {
+  width: auto; max-width: 100%; max-height: none;
+  padding: 60px 0 0; overflow: visible;
+}
+.l-modal.video-modal .l-modal__close {
+  top: 4px; right: 0;
+  background: rgba(255,255,255,.14); color: #fff;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.l-modal.video-modal .l-modal__close:hover { background: rgba(255,255,255,.26); }
+
+.video-player { margin: 0; display: grid; justify-items: center; gap: .85rem; color: #FFF4FA; }
+.video-player__frame {
+  --ar: 9 / 16; --r: .5625; --maxw: 460px;
+  position: relative; overflow: hidden;
+  aspect-ratio: var(--ar);
+  width: min(calc(100vw - 2rem), calc(76vh * var(--r)), var(--maxw));
+  border-radius: var(--r-m);
+  background: #000;
+  box-shadow: 0 40px 120px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06);
+}
+@supports (height: 1dvh) {
+  .video-player__frame { width: min(calc(100vw - 2rem), calc(76dvh * var(--r)), var(--maxw)); }
+}
+.video-player--wide .video-player__frame { --ar: 16 / 9; --r: 1.7778; --maxw: 960px; }
+.video-player__video, .video-player__iframe {
+  position: absolute; inset: 0; display: block;
+  width: 100%; height: 100%; border: 0;
+  background: #000; object-fit: contain;
+}
+.video-player__frame.is-loading::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 56px; aspect-ratio: 1; margin: -28px 0 0 -28px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.75), rgba(255,255,255,.1) 40%, rgba(255,255,255,0) 65%);
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4);
+  animation: video-loading 1.1s var(--ease-in-out) infinite alternate;
+  pointer-events: none;
+}
+.video-player__caption {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: .5rem .8rem; max-width: min(92vw, 640px); text-align: center;
+}
+.video-player__title { font-size: 1.0625rem; font-weight: 600; }
+.video-player__badge {
+  padding: .15rem .6rem; border-radius: var(--r-pill);
+  background: rgba(255,255,255,.12);
+  font-size: .8125rem; font-weight: 600;
+}
+.video-player__ext {
+  display: inline-flex; align-items: center; gap: .35rem;
+  color: var(--fuchsia-soft); font-size: .9375rem;
+  text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .2em;
+}
+.video-player__ext:hover { color: #fff; }
+
+/* ---------- Новогодний штрих: пузырь становится ёлочной игрушкой ---------- */
+body.is-newyear .video__play {
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255,255,255,.92), rgba(255,255,255,.28) 22%, rgba(255,255,255,0) 44%),
+    radial-gradient(circle at 50% 62%, #E5375A, var(--ny-cranberry) 48%, var(--ny-cranberry-deep) 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255,236,190,.55),
+    0 12px 30px -10px rgba(0,0,0,.55),
+    0 0 28px -4px rgba(226,176,68,.6);
+  transform-origin: 50% -40%;
+  animation-name: video-swing;
+  animation-duration: 3.2s;
+}
+body.is-newyear .video__cap {
+  display: block; position: absolute; left: 50%; top: -9%;
+  width: 26%; height: 13%; translate: -50% 0;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, #9E7424, #F3D88E 42%, #C79A3A 70%, #9E7424);
+  box-shadow: 0 1px 0 rgba(0,0,0,.25);
+}
+body.is-newyear .video__cap::before {
+  content: ""; position: absolute; left: 50%; bottom: 100%;
+  width: 58%; aspect-ratio: 1; translate: -50% 40%;
+  border: 2px solid var(--ny-gold); border-radius: 50%;
+}
+
+/* ---------- Высокий контраст ---------- */
+html.a11y-contrast .video-section {
+  --video-band: #000;
+  --c-text: #fff; --c-text-2: #fff; --c-text-3: #fff;
+  --c-line: #fff; --c-line-strong: #fff;
+}
+html.a11y-contrast .video__media::after,
+html.a11y-contrast .video__bg { display: none; }
+
+/* ---------- Ключевые кадры ---------- */
+@keyframes video-bob {
+  0%   { transform: translateY(0) scale(1); border-radius: 50%; }
+  50%  { transform: translateY(-6px) scale(1.02); border-radius: 53% 47% 46% 54% / 48% 54% 46% 52%; }
+  100% { transform: translateY(3px) scale(.99); border-radius: 47% 53% 54% 46% / 54% 46% 53% 47%; }
+}
+@keyframes video-swing {
+  0%   { transform: rotate(-6deg); }
+  100% { transform: rotate(6deg); }
+}
+@keyframes video-spin { to { transform: rotate(360deg); } }
+@keyframes video-rise {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  10%  { opacity: var(--peak); }
+  35%  { transform: translate3d(16px, -42vh, 0); }
+  70%  { transform: translate3d(-12px, -88vh, 0); opacity: calc(var(--peak) * .8); }
+  100% { transform: translate3d(8px, -125vh, 0); opacity: 0; }
+}
+@keyframes video-gust { from { stroke-dashoffset: 166; } to { stroke-dashoffset: 0; } }
+@keyframes video-heat {
+  0%   { opacity: 0; transform: translateX(-120%) skewX(-14deg); }
+  15%  { opacity: 1; }
+  75%  { opacity: .85; }
+  100% { opacity: 0; transform: translateX(260%) skewX(-14deg); }
+}
+@keyframes video-haze {
+  0%, 100% { transform: none; }
+  25% { transform: skewX(.5deg) scaleY(1.004); }
+  50% { transform: skewX(-.4deg) scaleX(1.004); }
+  75% { transform: skewX(.3deg) scaleY(.998); }
+}
+@keyframes video-film {
+  from { background-position: 0% 40%; }
+  to   { background-position: 100% 60%; }
+}
+@keyframes video-loading {
+  from { transform: scale(.85); opacity: .5; }
+  to   { transform: scale(1.1); opacity: 1; }
+}
+
+/* Покой: без фоновых движений (кнопки остаются, эффекты наведения — мгновенные) */
+@media (prefers-reduced-motion: reduce) {
+  .video__bg { display: none; }
+  .video__play, .video__play::before, .video__ph { animation: none; }
+}
+html.a11y-no-motion .video__bg { display: none; }
+html.a11y-no-motion .video__play, html.a11y-no-motion .video__play::before, html.a11y-no-motion .video__ph { animation: none; }

@@ -1,0 +1,311 @@
+/* =====================================================================
+   ЛиЛу — юридические страницы и страница 404 (агент 15)
+   Документ: колонка ≤ 72ch, оглавление с «пузырём»-указателем,
+   автоматическая нумерация разделов и пунктов (1., 1.1., 1.2.).
+   ===================================================================== */
+
+.legal { display: block; padding-top: var(--header-h); min-height: 70vh; }
+
+/* ---------- Шапка документа ---------- */
+.legal__hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding-block: clamp(2.25rem, 6vw, 4.75rem) clamp(1.75rem, 4vw, 3rem);
+}
+.legal__foam { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.legal__foam i { position: absolute; display: block; border-radius: 50%; }
+.legal__foam i:nth-child(1) {
+  width: 440px; height: 440px; right: -140px; top: -190px;
+  background: var(--film); filter: blur(46px); opacity: .32;
+}
+/* два «чётких» пузыря с радужной плёнкой */
+.legal__foam i:nth-child(2), .legal__foam i:nth-child(3) {
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 9%, transparent 22%), var(--film);
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 61%, #000 70%, rgba(0,0,0,.35) 100%);
+          mask: radial-gradient(circle, transparent 58%, #000 61%, #000 70%, rgba(0,0,0,.35) 100%);
+  opacity: .55;
+  animation: legal-bob 7s ease-in-out infinite alternate;
+}
+.legal__foam i:nth-child(2) { width: 120px; height: 120px; right: clamp(1rem, 12vw, 14rem); top: 52%; }
+.legal__foam i:nth-child(3) { width: 58px; height: 58px; right: clamp(6rem, 24vw, 24rem); top: 18%; animation-duration: 5.5s; animation-delay: -2s; }
+@keyframes legal-bob { to { transform: translate(-10px, -16px) rotate(18deg); } }
+@media (max-width: 640px) {
+  .legal__foam i:nth-child(1) { width: 300px; height: 300px; right: -150px; top: -130px; }
+  .legal__foam i:nth-child(2) { width: 74px; height: 74px; right: -18px; top: 10%; }
+  .legal__foam i:nth-child(3) { display: none; }
+}
+
+.legal__hero-inner { display: grid; gap: var(--s-4); justify-items: start; }
+.legal__back {
+  display: inline-flex; align-items: center; gap: .35rem;
+  min-height: 44px; padding-right: .5rem;
+  color: var(--c-text-2); font-size: .9375rem; font-weight: 550; text-decoration: none;
+  transition: color var(--t-fast), transform var(--t-med) var(--ease-spring);
+}
+.legal__back:hover { color: var(--c-text); transform: translateX(-3px); }
+.legal__title { font-size: var(--step-4); max-width: 22ch; }
+.legal__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; max-width: none; color: var(--c-text-2); font-size: .9375rem; }
+.legal__date { display: inline-flex; align-items: center; gap: .45rem; }
+.legal__print {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px;
+  color: var(--c-text); font-weight: 550;
+  text-decoration: underline; text-decoration-color: var(--c-line-strong); text-underline-offset: .25em; text-decoration-thickness: .08em;
+  transition: text-decoration-color var(--t-fast), color var(--t-fast);
+}
+.legal__print:hover { color: var(--c-accent-deep); text-decoration-color: currentColor; }
+.legal__lead { font-size: var(--step-1); line-height: 1.5; color: var(--c-text-2); max-width: 46ch; }
+
+/* Появление шапки: из размытого пузыря */
+html.js .legal__hero-inner > * { animation: legal-foam-in .8s var(--ease-out) both; }
+html.js .legal__hero-inner > :nth-child(2) { animation-delay: .06s; }
+html.js .legal__hero-inner > :nth-child(3) { animation-delay: .14s; }
+html.js .legal__hero-inner > :nth-child(4) { animation-delay: .22s; }
+@keyframes legal-foam-in { from { opacity: 0; transform: translateY(14px); filter: blur(8px); } }
+
+/* ---------- Раскладка ---------- */
+.legal__layout {
+  display: grid; gap: clamp(1.25rem, 4vw, 4.5rem); align-items: start;
+  padding-bottom: var(--section-pad);
+}
+@media (min-width: 961px) {
+  .legal__layout { grid-template-columns: 250px minmax(0, 72ch); }
+}
+
+/* ---------- Оглавление ---------- */
+.legal__toc { position: relative; font-size: .9375rem; }
+@media (min-width: 961px) {
+  .legal__toc {
+    position: sticky; top: calc(var(--header-h) + 1.5rem);
+    max-height: calc(100vh - var(--header-h) - 3rem); overflow: auto; overscroll-behavior: contain;
+    padding: .25rem .5rem .5rem 8px; margin-left: -8px; scrollbar-width: thin;
+  }
+}
+.legal__toc-title { font-weight: 650; color: var(--c-text); margin-bottom: var(--s-3); }
+.legal__toc-toggle { display: none; }
+.legal__toc-list { list-style: none; margin: 0; padding: 0; counter-reset: toc; display: grid; gap: 2px; border-left: 2px solid var(--c-line); }
+.legal__toc-list li { counter-increment: toc; }
+.legal__toc-list a {
+  display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline;
+  padding: .45rem .7rem .45rem .95rem; border-radius: 0 var(--r-s) var(--r-s) 0;
+  color: var(--c-text-2); line-height: 1.35; text-decoration: none;
+  transition: color var(--t-fast), background-color var(--t-fast);
+}
+.legal__toc-list a::before { content: counter(toc) "."; color: var(--c-text-3); font-variant-numeric: tabular-nums; }
+.legal__toc-list a:hover { color: var(--c-text); background: var(--c-bg-alt); }
+.legal__toc-list a[aria-current] { color: var(--c-text); font-weight: 600; }
+.legal__toc-list a[aria-current]::before { color: var(--c-accent-deep); }
+/* Пузырь-указатель скользит вдоль линии оглавления */
+.legal__toc-marker {
+  position: absolute; left: 3px; top: 0; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, transparent 40%), var(--film);
+  box-shadow: 0 0 0 3px var(--c-bg), 0 4px 12px rgba(212, 18, 122, .35);
+  opacity: 0; transform: translateY(var(--y, 0px)) scale(.4);
+  transition: transform .6s var(--ease-spring), opacity var(--t-med);
+  pointer-events: none;
+}
+.legal__toc-marker.is-on { opacity: 1; transform: translateY(var(--y, 0px)) scale(1); }
+
+@media (max-width: 960px) {
+  .legal__toc {
+    border: 1.5px solid var(--c-line-strong); border-radius: var(--r-m);
+    background: var(--c-surface); padding: .25rem;
+  }
+  html.js .legal__toc-title { display: none; }
+  html:not(.js) .legal__toc-title { padding: .75rem .75rem 0; }
+  html.js .legal__toc-toggle {
+    display: flex; width: 100%; min-height: 52px; padding: 0 .9rem;
+    align-items: center; justify-content: space-between; gap: 1rem;
+    border-radius: var(--r-s); font-weight: 600; text-align: left;
+  }
+  .legal__toc-chevron { transition: transform var(--t-med) var(--ease-out); }
+  .legal__toc.is-open .legal__toc-chevron { transform: rotate(180deg); }
+  html.js .legal__toc:not(.is-open) .legal__toc-list { display: none; }
+  .legal__toc-list { border-left: 0; padding: .25rem .25rem .6rem; }
+  .legal__toc-list a { border-radius: var(--r-s); min-height: 44px; align-content: center; }
+  .legal__toc.is-open .legal__toc-list { animation: legal-toc-open .35s var(--ease-out) both; }
+  .legal__toc-marker { display: none; }
+}
+@keyframes legal-toc-open { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- Документ ---------- */
+.legal__doc { min-width: 0; max-width: 72ch; counter-reset: sec; font-size: 1.0625rem; line-height: 1.7; }
+.legal__doc p { max-width: none; }
+.legal__doc strong { color: var(--c-text); }
+.legal__doc a:not([class]) { overflow-wrap: anywhere; }
+.legal__section { counter-increment: sec; counter-reset: cl; padding-top: clamp(2rem, 4.5vw, 3.25rem); scroll-margin-top: calc(var(--header-h) + 1rem); }
+.legal__h2 { display: flex; gap: .45em; font-size: var(--step-2); line-height: 1.15; margin-bottom: var(--s-4); }
+.legal__h2::before { content: counter(sec) "."; color: var(--c-text-3); flex: none; }
+
+.legal__clauses { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.legal__clauses > li { counter-increment: cl; position: relative; padding-left: 3.45em; }
+.legal__clauses > li::before {
+  content: counter(sec) "." counter(cl) ".";
+  position: absolute; left: 0; top: .08em;
+  font-size: .9em; font-weight: 600; color: var(--c-text-2); font-variant-numeric: tabular-nums;
+}
+.legal__list { margin: .5rem 0 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+.legal__list li::marker { color: var(--c-accent); }
+.legal__muted { color: var(--c-text-2); font-weight: 400; }
+
+.legal__preamble {
+  margin-top: var(--s-6); padding: .25rem 0 .25rem 1.1rem;
+  border-left: 3px solid var(--c-accent-soft);
+  font-size: 1.125rem; line-height: 1.65;
+}
+
+/* Термины */
+.legal__terms { display: grid; gap: .2rem 1.75rem; margin: 0; }
+.legal__terms dt { font-weight: 650; }
+.legal__terms dd { margin: 0 0 var(--s-3); color: var(--c-text-2); }
+@media (min-width: 720px) {
+  .legal__terms { grid-template-columns: minmax(10rem, 15rem) 1fr; }
+  .legal__terms dd { margin: 0; padding-bottom: var(--s-3); }
+}
+
+/* Карточка реквизитов: шрифт не меньше 15px, без лишних кликов */
+.legal__card {
+  margin: 0 0 var(--s-5); padding: .35rem 1.25rem;
+  border-radius: var(--r-m); background: var(--c-surface);
+  border: 1.5px solid var(--c-line); box-shadow: var(--shadow-1);
+}
+.legal__card-row { display: grid; grid-template-columns: minmax(8.5rem, 13rem) 1fr; gap: .2rem 1rem; padding: .75rem 0; border-bottom: 1px solid var(--c-line); }
+.legal__card-row:last-child { border-bottom: 0; }
+.legal__card-row[hidden] { display: none; }
+.legal__card dt { color: var(--c-text-2); font-size: .9375rem; line-height: 1.5; }
+.legal__card dd { margin: 0; font-weight: 550; line-height: 1.5; overflow-wrap: anywhere; }
+.legal__card dd .legal__muted { font-size: .9375rem; }
+@media (max-width: 560px) { .legal__card-row { grid-template-columns: 1fr; } }
+
+/* Телефоны и номера не разрываем */
+[data-legal="phone"], [data-legal="phone2"], [data-legal="inn"], [data-legal="ogrnip"], [data-legal="rknNumber"] { white-space: nowrap; }
+
+/* Пустое поле для заполнения */
+.is-empty { color: var(--c-text-3); font-weight: 400; letter-spacing: .02em; }
+
+/* «Коротко» */
+.legal__brief {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin-top: var(--s-2); padding: clamp(1.25rem, 3vw, 1.85rem);
+  border-radius: var(--r-l); background: var(--c-surface-warm);
+}
+.legal__brief::before {
+  content: ""; position: absolute; z-index: -1; right: -70px; top: -80px; width: 220px; height: 220px; border-radius: 50%;
+  background: var(--film); filter: blur(30px); opacity: .45;
+}
+.legal__brief-title { font-size: var(--step-2); margin-bottom: var(--s-4); }
+.legal__brief-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.legal__brief-list li { display: grid; grid-template-columns: 1.75rem 1fr; gap: .6rem; align-items: start; line-height: 1.55; }
+.legal__brief-icon {
+  width: 1.75rem; height: 1.75rem; padding: .3rem; border-radius: 50%;
+  background: var(--c-surface); color: var(--c-accent-deep); box-shadow: var(--shadow-1);
+  vertical-align: 0;
+}
+.legal__brief + .legal__actions { margin-top: var(--s-4); }
+
+/* Таблицы целей и cookie */
+.legal__table-wrap {
+  margin: 0 0 var(--s-5); overflow-x: auto;
+  border: 1.5px solid var(--c-line); border-radius: var(--r-m); background: var(--c-surface);
+}
+.legal__table { width: 100%; font-size: .9375rem; line-height: 1.5; }
+.legal__table th, .legal__table td { padding: .85rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-line); }
+.legal__table thead th { background: var(--c-bg-alt); font-weight: 650; white-space: nowrap; }
+.legal__table tbody tr:last-child td { border-bottom: 0; }
+.legal__table td:first-child { font-weight: 600; color: var(--c-text); }
+.legal__table td { color: var(--c-text-2); }
+@media (max-width: 720px) {
+  .legal__table-wrap { border: 0; background: none; overflow: visible; }
+  .legal__table, .legal__table tbody, .legal__table tr, .legal__table td { display: block; width: 100%; }
+  .legal__table thead { display: none; }
+  .legal__table tr { margin-bottom: var(--s-3); padding: .5rem 0; border: 1.5px solid var(--c-line); border-radius: var(--r-m); background: var(--c-surface); }
+  .legal__table td { border: 0; padding: .4rem 1rem; }
+  .legal__table td::before { content: attr(data-label); display: block; font-size: .8125rem; font-weight: 600; color: var(--c-text-3); }
+}
+
+.legal__actions { margin-top: var(--s-5); max-width: none; }
+
+/* Другие документы */
+.legal__docs { margin-top: var(--s-8); padding-top: var(--s-6); border-top: 1px solid var(--c-line); }
+.legal__docs-title { font-family: var(--font-body); font-size: var(--step-1); font-weight: 650; margin-bottom: var(--s-4); }
+.legal__docs-list { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); }
+.legal__doc-link {
+  display: flex; align-items: center; gap: .75rem; height: 100%;
+  padding: .9rem 1rem; border-radius: var(--r-m);
+  background: var(--c-surface); border: 1.5px solid var(--c-line);
+  color: var(--c-text); font-weight: 550; line-height: 1.3; text-decoration: none;
+  transition: border-color var(--t-fast), transform var(--t-med) var(--ease-spring), box-shadow var(--t-med);
+}
+.legal__doc-link .icon { color: var(--c-accent-deep); }
+.legal__doc-link:hover { border-color: var(--c-text); transform: translateY(-2px); box-shadow: var(--shadow-1); }
+
+/* ---------- Новогодний штрих: указатель-снежинка, золотая подсветка ---------- */
+body.is-newyear .legal__toc-marker {
+  background: radial-gradient(circle at 35% 30%, #fff 0 30%, #E9F2FF 60%, var(--ny-gold) 100%);
+  box-shadow: 0 0 0 3px var(--c-bg), 0 0 14px rgba(226, 176, 68, .8);
+}
+body.is-newyear .legal__brief { background: linear-gradient(160deg, #FFFFFF, var(--c-surface-warm)); }
+
+/* =====================================================================
+   404
+   ===================================================================== */
+.e404 { display: grid; align-items: center; min-height: calc(100vh - 1px); }
+.e404__inner { display: grid; gap: clamp(1.25rem, 4vw, 3rem); align-items: center; padding-block: clamp(1.5rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem); }
+@media (min-width: 900px) { .e404__inner { grid-template-columns: 1.15fr 1fr; } }
+.e404__stage { position: relative; color: var(--c-text); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.e404__scene { width: 100%; height: auto; overflow: visible; user-select: none; }
+.e404__title { font-size: var(--step-5); max-width: 12ch; }
+.e404__lead { margin-top: var(--s-4); font-size: var(--step-1); line-height: 1.5; color: var(--c-text-2); max-width: 34ch; }
+.e404__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+
+/* Бег на месте: лапы, хвост, ухо, земля */
+.e404__dog { transform-box: fill-box; transform-origin: 50% 100%; animation: e404-bob .42s ease-in-out infinite alternate; }
+.e404__dog.is-jump { animation: e404-jump .62s var(--ease-out) 1; }
+.e404__leg { transform-box: fill-box; transform-origin: 50% 10%; animation: e404-run .42s ease-in-out infinite alternate; }
+.e404__leg--ff, .e404__leg--bb { animation-delay: -.42s; }
+.e404__tail { transform-box: fill-box; transform-origin: 100% 100%; animation: e404-wag .22s ease-in-out infinite alternate; }
+.e404__ear { transform-box: fill-box; transform-origin: 75% 8%; animation: e404-ear .42s ease-in-out infinite alternate; }
+.e404__shadow { transform-box: fill-box; transform-origin: center; animation: e404-shadow .42s ease-in-out infinite alternate; }
+.e404__ground path { stroke-dasharray: 46 26; animation: e404-ground .7s linear infinite; }
+@keyframes e404-bob { to { transform: translateY(-5px); } }
+@keyframes e404-jump { 0% { transform: none; } 38% { transform: translateY(-38px) rotate(-7deg); } 70% { transform: translateY(2px) rotate(2deg); } 100% { transform: none; } }
+@keyframes e404-run { from { transform: rotate(26deg); } to { transform: rotate(-26deg); } }
+@keyframes e404-wag { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+@keyframes e404-ear { from { transform: rotate(-7deg); } to { transform: rotate(11deg); } }
+@keyframes e404-shadow { to { transform: scaleX(.86); opacity: .06; } }
+@keyframes e404-ground { to { stroke-dashoffset: 72; } }
+
+/* Пузыри: плывут, лопаются по нажатию, разлетаются капли */
+.e404__bubble { cursor: pointer; transform-box: fill-box; transform-origin: center; animation: e404-float var(--d, 3s) ease-in-out var(--dl, 0s) infinite alternate; }
+.e404__bubble.is-pop { animation: e404-pop .38s var(--ease-out) forwards; pointer-events: none; }
+.e404__drop { fill: var(--c-accent-soft); stroke: currentColor; stroke-opacity: .3; stroke-width: .8; animation: e404-drop .65s var(--ease-out) forwards; }
+@keyframes e404-float { from { transform: translate(0, 5px); } to { transform: translate(-7px, -11px); } }
+@keyframes e404-pop { 0% { transform: scale(1); opacity: 1; } 60% { transform: scale(1.45); opacity: .5; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes e404-drop { to { transform: translate(var(--dx, 0px), var(--dy, 0px)); opacity: 0; } }
+body.is-newyear .e404__bow path, body.is-newyear .e404__bow circle { fill: var(--ny-cranberry); }
+
+@media (max-width: 600px) {
+  .e404__actions .btn { flex: 1 1 100%; }
+}
+
+/* =====================================================================
+   Печать: только документ
+   ===================================================================== */
+@media print {
+  .site-header, .site-footer, .legal__toc, .legal__print, .legal__back, .legal__foam, .legal__docs,
+  .legal__actions, .skip-link, .ck-banner, .l-toasts, .fx-preloader, canvas { display: none !important; }
+  html, body { background: #fff !important; color: #000 !important; }
+  .legal { padding-top: 0; }
+  .legal__hero { padding: 0 0 12pt; overflow: visible; }
+  .legal__hero-inner > * { animation: none !important; }
+  .legal__title { font-size: 20pt; max-width: none; }
+  .legal__lead { font-size: 12pt; color: #333; }
+  .legal__layout { display: block; padding: 0; }
+  .legal__doc { max-width: none; font-size: 11pt; line-height: 1.5; color: #000; }
+  .legal__section { padding-top: 14pt; }
+  .legal__h2 { font-size: 14pt; break-after: avoid; page-break-after: avoid; }
+  .legal__clauses > li { break-inside: avoid; }
+  .legal__card, .legal__brief, .legal__table-wrap, .legal__table tr { box-shadow: none !important; background: #fff !important; border-color: #999 !important; }
+  .legal__brief::before { display: none; }
+  .legal__doc a { color: #000; text-decoration: underline; }
+  .legal__doc a[href^="http"]::after, .legal__doc a[href^="mailto:"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #333; }
+  .is-empty { color: #000; }
+}

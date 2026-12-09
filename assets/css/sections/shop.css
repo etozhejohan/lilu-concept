@@ -1,0 +1,191 @@
+/* =====================================================================
+   ЛиЛу — «Зоотовары»: витрина под полосатым козырьком,
+   адрес с живым статусом и категории товаров в мыльных пузырях.
+   ===================================================================== */
+
+.shop-section { background: var(--c-bg-alt); overflow: hidden; }
+.shop { display: grid; gap: clamp(2.25rem, 5vw, 4rem); }
+.shop__intro { display: grid; gap: var(--s-4); max-width: 46rem; }
+.shop__lead { max-width: 48ch; }
+
+.shop__body { display: grid; gap: clamp(1.75rem, 4vw, 3.25rem); align-items: center; }
+@media (min-width: 880px) {
+  .shop__body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+
+/* ---------- Витрина ---------- */
+.shop__window { position: relative; margin: 0; padding-top: 34px; }
+.shop__awning {
+  position: absolute; z-index: 2; top: 0; left: -2.5%; right: -2.5%; height: 72px;
+  filter: drop-shadow(0 12px 12px rgba(42, 21, 48, .22));
+  pointer-events: none;
+}
+.shop__awning-rod {
+  position: absolute; z-index: 1; left: -8px; right: -8px; top: 0; height: 11px; border-radius: 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-text) 70%, #fff), var(--c-text));
+}
+.shop__awning-cloth {
+  position: absolute; left: 0; right: 0; top: 6px; height: 66px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, .18), rgba(0, 0, 0, 0) 38%),
+    repeating-linear-gradient(90deg, var(--c-accent) 0 30px, #FFFFFF 30px 60px);
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 15px) no-repeat,
+    radial-gradient(circle 15px at 50% 0, #000 96%, #0000 100%) left bottom / 30px 15px repeat-x;
+          mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 15px) no-repeat,
+    radial-gradient(circle 15px at 50% 0, #000 96%, #0000 100%) left bottom / 30px 15px repeat-x;
+}
+.shop__frame {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 10px solid var(--c-surface);
+  border-radius: 8px 8px var(--r-l) var(--r-l);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-2);
+}
+.shop__photo, .shop__shelves {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  border-radius: 2px 2px calc(var(--r-l) - 10px) calc(var(--r-l) - 10px);
+}
+
+/* Иллюстрация полок (пока нет фото) */
+.shop__shelves .shop__wood { fill: #C9A27E; }
+.shop__shelves .shop__fill-accent { fill: var(--c-accent); }
+.shop__shelves .shop__fill-mint { fill: var(--mint); }
+.shop__shelves .shop__fill-lilac { fill: var(--lilac); }
+.shop__shelves .shop__fill-sun { fill: var(--sun); }
+.shop__shelves .shop__fill-ink { fill: var(--ink); }
+.shop__shelves .shop__stroke-accent { stroke: var(--c-accent); }
+
+/* Живой статус */
+.shop__status {
+  position: absolute; z-index: 1; left: 14px; bottom: 14px;
+  display: inline-flex; align-items: center; gap: .55rem;
+  max-width: calc(100% - 28px);
+  padding: .5rem .9rem .5rem .75rem; border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, .94); color: var(--ink);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-size: .875rem; font-weight: 600; line-height: 1.25;
+  box-shadow: var(--shadow-1);
+}
+.shop__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); }
+.shop__status.is-open .shop__dot { background: var(--mint); animation: shop-pulse 2.2s ease-out infinite; }
+.shop__status.is-soon .shop__dot { background: var(--sun); }
+@keyframes shop-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 195, 166, .6); }
+  80%, 100% { box-shadow: 0 0 0 10px rgba(52, 195, 166, 0); }
+}
+
+/* ---------- Адрес, часы, маршрут ---------- */
+.shop__info { display: grid; gap: 1.6rem; align-content: start; }
+.shop__facts { display: grid; gap: 1.15rem; margin: 0; }
+.shop__fact { display: grid; grid-template-columns: 46px 1fr; gap: .9rem; align-items: start; }
+.shop__fact dt {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--c-surface); color: var(--c-accent-deep); box-shadow: var(--shadow-1);
+}
+.shop__fact dd { margin: 0; display: grid; gap: .2rem; padding-top: .45rem; min-width: 0; }
+.shop__addr { font-size: var(--step-1); font-weight: 620; line-height: 1.3; letter-spacing: -.005em; }
+.shop__place { color: var(--c-text-2); font-size: .975rem; }
+.shop__hours-row { display: flex; flex-wrap: wrap; gap: 0 .6rem; font-size: 1.0625rem; font-weight: 560; }
+.shop__holidays { list-style: none; margin: .35rem 0 0; padding: 0; font-size: .9375rem; font-weight: 600; color: var(--c-accent-deep); }
+.shop__routes { display: flex; flex-wrap: wrap; gap: .6rem; }
+.shop__cta { justify-self: start; }
+@media (max-width: 480px) {
+  .shop__cta { justify-self: stretch; }
+  .shop__routes .btn { flex: 1 1 auto; }
+}
+
+/* ---------- Категории: пузыри ---------- */
+.shop__cats {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.75rem, 4vw, 2.75rem) clamp(1rem, 3vw, 2rem);
+}
+@media (min-width: 880px) { .shop__cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.shop__cat { display: grid; justify-items: center; align-content: start; gap: .45rem; text-align: center; }
+.shop__bubble {
+  position: relative;
+  width: clamp(78px, 19vw, 108px); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; margin-bottom: .55rem;
+  color: var(--c-text);
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .98) 0 9%, rgba(255, 255, 255, 0) 22%),
+    radial-gradient(circle, rgba(255, 255, 255, .8) 0 50%, rgba(255, 255, 255, .18) 67%, rgba(255, 255, 255, 0) 72%),
+    var(--film);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, .85),
+    inset -6px -10px 18px rgba(91, 69, 201, .16),
+    0 16px 30px -16px rgba(42, 21, 48, .38);
+  animation: shop-bob 6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -1.45s);
+}
+.shop__bubble .icon { position: relative; z-index: 1; width: 40%; height: 40%; stroke-width: 1.6; }
+/* Радужный блик пробегает по пузырю при наведении */
+.shop__bubble::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(115deg,
+    rgba(255, 255, 255, 0) 38%,
+    rgba(255, 154, 203, .6) 44%, rgba(199, 184, 255, .65) 50%, rgba(155, 232, 218, .6) 56%,
+    rgba(255, 255, 255, 0) 62%);
+  background-size: 260% 100%;
+  background-position: 115% 0;
+  transition: background-position 1s var(--ease-out);
+}
+.shop__cat:hover .shop__bubble::after { background-position: -15% 0; }
+@keyframes shop-bob {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(0, -8px) rotate(2.5deg); }
+}
+.shop__cat-title { font-family: var(--font-body); font-size: 1.125rem; font-weight: 650; line-height: 1.3; }
+.shop__cat-text { font-size: .9375rem; line-height: 1.5; color: var(--c-text-2); max-width: 24ch; }
+
+/* ---------- Окно «Уточнить наличие» ---------- */
+.l-modal.shop-ask .l-modal__panel { width: min(100%, 460px); }
+.shop-ask__lead { color: var(--c-text-2); margin-bottom: 1.1rem; }
+.shop-ask__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.shop-ask__row {
+  display: flex; align-items: center; gap: .9rem;
+  min-height: 66px; padding: .6rem 1rem .6rem .65rem;
+  border: 1.5px solid var(--c-line); border-radius: var(--r-m);
+  background: var(--c-surface); color: var(--c-text); text-decoration: none;
+  transition: border-color var(--t-fast), transform var(--t-med) var(--ease-out), box-shadow var(--t-med);
+}
+.shop-ask__row:hover { border-color: var(--c-accent); transform: translateX(4px); box-shadow: var(--shadow-1); }
+.shop-ask__icon {
+  flex: none; width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--c-accent-soft); color: var(--c-accent-deep);
+}
+.shop-ask__label { flex: 1; display: grid; min-width: 0; }
+.shop-ask__main { font-weight: 650; }
+.shop-ask__sub { font-size: .875rem; color: var(--c-text-2); overflow-wrap: anywhere; }
+.shop-ask__chev { color: var(--c-text-3); }
+
+/* ---------- Движение: козырёк раскатывается ---------- */
+.shop-section.is-armed .shop__awning-cloth { clip-path: inset(0 0 100% 0); }
+.shop-section.is-armed.is-in .shop__awning-cloth { animation: shop-awning 1.05s var(--ease-out) .15s both; }
+@keyframes shop-awning {
+  0%   { clip-path: inset(0 0 100% 0); }
+  70%  { clip-path: inset(0 0 -6% 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+/* ---------- Новогодний штрих: пузыри становятся ёлочными шарами ---------- */
+body.is-newyear .shop__bubble::before {
+  content: ""; position: absolute; left: 50%; top: -9px;
+  width: 24px; height: 14px; margin-left: -12px; border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, #A97B22, var(--ny-gold) 38%, #F6DE9C 52%, #A97B22);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15);
+}
+body.is-newyear .shop__bubble { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9), inset -6px -10px 18px rgba(14, 90, 69, .14), 0 16px 30px -16px rgba(28, 18, 54, .4); }
+
+/* ---------- Без движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .shop__bubble, .shop__status.is-open .shop__dot { animation: none; }
+  .shop-section.is-armed .shop__awning-cloth { clip-path: none; animation: none; }
+}
+html.a11y-no-motion .shop__bubble, html.a11y-no-motion .shop__status.is-open .shop__dot { animation: none; }
+html.a11y-no-motion .shop-section .shop__awning-cloth { clip-path: none; animation: none; }

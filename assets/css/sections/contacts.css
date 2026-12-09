@@ -1,0 +1,566 @@
+/* =====================================================================
+   ЛиЛу — «Как нас найти» (#kontakty)
+   Идея движения: пузыри-булавки всплывают из Енисея на схеме города,
+   по реке бегут блики, между адресами течёт пунктир.
+   ===================================================================== */
+
+@property --ct-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.contacts { overflow-x: clip; }
+
+.ct-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  gap: clamp(1.25rem, 3vw, 2.75rem);
+  align-items: start;
+}
+.ct-layout--nomap { grid-template-columns: minmax(0, 1fr); }
+.ct-layout--nomap .ct-places { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+
+/* ---------- Карточки адресов ---------- */
+.ct-places { display: grid; gap: var(--s-5); }
+
+.ct-place {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  padding: clamp(1.25rem, 3vw, 1.85rem);
+  border-radius: var(--r-m);
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-line);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow var(--t-med) var(--ease-out), border-color var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out);
+}
+/* Активный адрес — переливающаяся плёнка пузыря по контуру */
+.ct-place::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: conic-gradient(from var(--ct-angle), #FF9ACB, #C7B8FF, #9BE8DA, #FFE6A3, #FF9ACB);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--t-slow) var(--ease-out);
+  pointer-events: none;
+}
+.ct-place.is-active { border-color: transparent; box-shadow: var(--shadow-2); }
+.ct-place.is-active::before { opacity: 1; animation: ct-film 7s linear infinite; }
+@keyframes ct-film { to { --ct-angle: 360deg; } }
+body.is-newyear .ct-place::before { background: conic-gradient(from var(--ct-angle), #FFFFFF, #CFE3FF, #E2B044, #FFD9E1, #FFFFFF); }
+
+.ct-place__top { display: flex; align-items: center; gap: var(--s-3); }
+.ct-place__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0 9%, rgba(255, 255, 255, 0) 30%),
+    var(--film);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .8), 0 6px 16px -8px rgba(42, 21, 48, .45);
+}
+.ct-place__icon .icon { width: 22px; height: 22px; }
+.ct-place__heading { display: grid; gap: .1rem; min-width: 0; }
+.ct-place__title { font-size: var(--step-0); font-weight: 650; line-height: 1.25; }
+.ct-place__kind { font-size: var(--step--1); color: var(--c-text-2); }
+
+.ct-place__addr {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  margin-top: var(--s-2);
+  text-wrap: balance;
+}
+.ct-place__area { font-size: var(--step--1); color: var(--c-text-2); margin-top: -.35rem; }
+
+/* ---------- Статус «открыто / закрыто» ---------- */
+.ct-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  justify-self: start;
+  max-width: 100%;
+  padding: .32rem .85rem .32rem .7rem;
+  border-radius: var(--r-pill);
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  background: var(--c-bg-alt);
+  color: var(--c-text-2);
+}
+.ct-status__dot {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ct-status.is-open { background: #DCF5EE; color: var(--mint-deep); }
+.ct-status.is-soon { background: #FFF1D6; color: #7A4F00; }
+.ct-status.is-closed { background: var(--c-bg-alt); color: var(--c-text-2); }
+.ct-status.is-open .ct-status__dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0;
+  animation: ct-dot 2.2s var(--ease-out) infinite;
+}
+@keyframes ct-dot {
+  0% { opacity: .7; transform: scale(.5); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+.ct-status--mini { padding: .15rem .6rem .15rem .5rem; font-size: .8125rem; gap: .4rem; margin-top: .2rem; border-radius: var(--r-s); }
+.ct-status--mini .ct-status__dot { width: 7px; height: 7px; }
+
+/* ---------- Часы работы ---------- */
+.ct-hours { display: grid; gap: .25rem; margin-top: var(--s-1); }
+.ct-hours__row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, auto) 1fr;
+  gap: var(--s-4);
+  padding: .3rem .6rem;
+  margin-inline: -.6rem;
+  border-radius: var(--r-xs);
+  font-size: .9375rem;
+  color: var(--c-text-2);
+}
+.ct-hours__row dt { font-weight: 550; }
+.ct-hours__row dd { margin: 0; font-variant-numeric: tabular-nums; }
+.ct-hours__row.is-today { color: var(--c-text); background: var(--c-surface-warm); font-weight: 600; }
+.ct-hours__row.is-today dt::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: .45rem;
+  border-radius: 50%;
+  vertical-align: .15em;
+  background: var(--c-accent);
+}
+
+/* ---------- Особые дни ---------- */
+.ct-special {
+  display: grid;
+  gap: .35rem;
+  padding: .75rem .9rem;
+  border-radius: var(--r-s);
+  background: var(--c-surface-warm);
+  font-size: .9375rem;
+}
+.ct-special__title { display: flex; align-items: center; gap: .45rem; font-weight: 650; color: var(--c-accent-deep); }
+.ct-special__list { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
+.ct-special__date { font-weight: 600; }
+.ct-special__time { color: var(--c-text-2); }
+.ct-special__note { display: block; font-size: var(--step--1); color: var(--c-text-2); }
+
+.ct-place__note { display: flex; gap: .5rem; align-items: flex-start; font-size: .9375rem; color: var(--c-text-2); }
+.ct-place__note .icon { margin-top: .2em; color: var(--c-accent-deep); }
+
+/* ---------- Особенности входа ---------- */
+.ct-feats { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.ct-feat {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .3rem .75rem;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--c-line);
+  font-size: .875rem;
+  font-weight: 550;
+  color: var(--c-text-2);
+}
+.ct-feat .icon { color: var(--mint-deep); }
+
+/* ---------- Действия ---------- */
+.ct-place__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: var(--s-2); }
+.ct-place__actions .btn { white-space: normal; text-align: left; }
+.ct-place__locate {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 40px;
+  padding: 0 .85rem;
+  border-radius: var(--r-pill);
+  color: var(--c-accent-deep);
+  font-size: .9375rem;
+  font-weight: 600;
+  transition: background-color var(--t-fast);
+}
+.ct-place__locate:hover { background: var(--c-accent-soft); }
+.ct-place__locate .icon { transition: transform var(--t-med) var(--ease-spring); }
+.ct-place__locate:hover .icon { transform: translateY(-3px); }
+
+/* ---------- Схема города ---------- */
+.ct-mapcol { position: sticky; top: calc(var(--header-h) + 24px); margin: 0; display: grid; gap: var(--s-3); }
+
+.ct-map {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 600 / 440;
+  border-radius: var(--r-l);
+  overflow: hidden;
+  background: var(--c-bg-alt);
+  border: 1.5px solid var(--c-line);
+  box-shadow: var(--shadow-2);
+}
+.ct-map__art, .ct-map__pins, .ct-map__frame { position: absolute; inset: 0; }
+.ct-map__art { transition: opacity var(--t-slow) var(--ease-out), filter var(--t-slow) var(--ease-out); }
+.ct-art { width: 100%; height: 100%; display: block; }
+.ct-map__frame { z-index: 3; background: var(--c-bg-alt); }
+.ct-map__iframe { width: 100%; height: 100%; border: 0; display: block; }
+.ct-map.is-loading .ct-map__frame::before {
+  content: "Загружаем карту…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  color: var(--c-text-2);
+  background: var(--film-linear);
+  background-size: 300% 100%;
+  animation: ct-loading 1.6s linear infinite;
+  z-index: -1;
+}
+.ct-map.is-loading .ct-map__iframe { opacity: .01; }
+@keyframes ct-loading { to { background-position: -300% 0; } }
+.ct-map.is-live .ct-map__art,
+.ct-map.is-live .ct-map__pins { opacity: 0; visibility: hidden; transition: opacity var(--t-med), visibility 0s var(--t-med); }
+
+/* Рисунок */
+.ct-art__land { fill: var(--c-bg-alt); }
+.ct-art__park { fill: rgba(52, 195, 166, .16); }
+.ct-art__block { fill: rgba(42, 21, 48, .065); }
+.ct-art__block--b { fill: rgba(212, 18, 122, .07); }
+.ct-art__road-casing { fill: none; stroke: rgba(42, 21, 48, .07); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.ct-art__road { fill: none; stroke: #FFFFFF; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
+.ct-art__bank { fill: none; stroke: rgba(91, 69, 201, .12); stroke-width: 40; stroke-linecap: round; stroke-linejoin: round; }
+.ct-art__river { fill: none; stroke: url(#ct-river-grad); stroke-width: 30; stroke-linecap: round; stroke-linejoin: round; }
+.ct-art__island { fill: rgba(52, 195, 166, .45); stroke: rgba(255, 255, 255, .9); stroke-width: 1.5; }
+.ct-art__glint { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 3 45; }
+.ct-art__bridge { stroke: #FFFFFF; stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 1px 0 rgba(42, 21, 48, .18)); }
+.ct-art__mist { fill: #FFFFFF; opacity: 0; transition: opacity 1.4s var(--ease-out); }
+.ct-art__river-label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  fill: rgba(42, 21, 48, .5);
+  dominant-baseline: middle;
+}
+.ct-art__river-label--ny { opacity: 0; transition: opacity var(--t-slow); }
+.ct-art__district { font-family: var(--font-body); font-size: 13px; font-weight: 600; letter-spacing: .04em; fill: rgba(42, 21, 48, .42); }
+.ct-art__city { font-family: var(--font-display); font-size: 24px; fill: rgba(42, 21, 48, .16); }
+.ct-art__compass circle { fill: rgba(255, 255, 255, .8); stroke: rgba(42, 21, 48, .15); }
+.ct-art__compass path { fill: var(--c-accent); }
+.ct-art__compass text { font-family: var(--font-body); font-size: 11px; font-weight: 700; fill: rgba(42, 21, 48, .55); }
+.ct-art__route { fill: none; stroke: var(--c-accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 9; opacity: .8; }
+
+.ct-map.is-visible .ct-art__glint { animation: ct-flow 7s linear infinite; }
+.ct-map.is-visible .ct-art__route { animation: ct-dash 1.4s linear infinite; }
+@keyframes ct-flow { to { stroke-dashoffset: -96; } }
+@keyframes ct-dash { to { stroke-dashoffset: -22; } }
+
+/* Новогодний штрих: пар над Енисеем — река у Красноярска не замерзает */
+body.is-newyear .ct-art__mist { opacity: .9; }
+body.is-newyear .ct-map.is-visible .ct-art__mist { animation: ct-mist 9s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+body.is-newyear .ct-art__river-label { opacity: 0; }
+body.is-newyear .ct-art__river-label--ny { opacity: 1; }
+body.is-newyear .ct-art__land { fill: #EEF3FA; }
+body.is-newyear .ct-art__park { fill: rgba(255, 255, 255, .85); }
+@keyframes ct-mist {
+  0% { translate: -16px 0; opacity: .55; }
+  50% { opacity: .95; }
+  100% { translate: 16px -4px; opacity: .6; }
+}
+
+/* ---------- Пузыри-булавки ---------- */
+.ct-pin-wrap { position: absolute; width: 0; height: 0; z-index: 1; }
+.ct-pin-wrap.is-active, .ct-pin-wrap.is-hover { z-index: 2; }
+
+.ct-pin__ring {
+  position: absolute;
+  left: -16px;
+  top: -6px;
+  width: 32px;
+  height: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-accent) 32%, transparent);
+}
+.ct-map.is-visible .ct-pin__ring { animation: ct-ring 2.6s var(--ease-out) infinite; animation-delay: calc(var(--i, 0) * -1.1s); }
+@keyframes ct-ring {
+  0% { scale: .35; opacity: .95; }
+  100% { scale: 1.9; opacity: 0; }
+}
+
+.ct-pin {
+  position: absolute;
+  left: -22px;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ct-pin::before {
+  /* «Ниточка» от пузыря к точке на карте */
+  content: "";
+  position: absolute;
+  left: 21px;
+  bottom: 0;
+  width: 2px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--c-text);
+  opacity: .35;
+}
+.ct-pin__bubble {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .95) 0 9%, rgba(255, 255, 255, 0) 30%),
+    var(--film);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .85), 0 10px 22px -10px rgba(42, 21, 48, .55);
+  transition: scale var(--t-med) var(--ease-spring), box-shadow var(--t-med) var(--ease-out);
+}
+.ct-pin__bubble .icon { width: 20px; height: 20px; }
+.ct-pin__label {
+  display: grid;
+  margin-bottom: 22px;
+  padding: .35rem .7rem;
+  border-radius: var(--r-s);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-1);
+  white-space: nowrap;
+  font-size: .875rem;
+  line-height: 1.25;
+  color: var(--c-text);
+  transition: background-color var(--t-med), transform var(--t-med) var(--ease-out);
+}
+.ct-pin__label b { font-weight: 650; }
+.ct-pin__label small { font-size: .8125rem; color: var(--c-text-2); }
+
+.ct-pin-wrap--left .ct-pin { left: auto; right: -22px; flex-direction: row-reverse; text-align: right; }
+.ct-pin-wrap--left .ct-pin::before { left: auto; right: 21px; }
+
+.ct-pin:hover .ct-pin__bubble, .ct-pin-wrap.is-hover .ct-pin__bubble { scale: 1.08; }
+.ct-pin-wrap.is-active .ct-pin__bubble {
+  scale: 1.16;
+  box-shadow: inset 0 0 0 2px #FFFFFF, 0 0 0 4px var(--c-accent), 0 12px 26px -10px rgba(42, 21, 48, .6);
+}
+.ct-pin-wrap.is-active .ct-pin__label { background: var(--c-accent-soft); }
+.ct-pin:focus-visible { outline: none; }
+.ct-pin:focus-visible .ct-pin__bubble { outline: 3px solid var(--c-focus); outline-offset: 4px; }
+
+/* Покачивание пузырей и всплытие из реки */
+.ct-map.is-visible .ct-pin__bubble { animation: ct-bob 4.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -1.4s); }
+@keyframes ct-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+.ct-map.is-armed .ct-pin-wrap { opacity: 0; }
+.ct-map.is-armed.is-inview .ct-pin-wrap {
+  animation: ct-pin-rise 1.15s var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * .3s + .15s);
+}
+@keyframes ct-pin-rise {
+  0% { opacity: 0; translate: 0 70px; scale: .3; }
+  45% { opacity: 1; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+/* ---------- Под схемой: активный адрес и кнопка ---------- */
+.ct-map__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.ct-callout {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-width: 0;
+  flex: 1 1 260px;
+  padding: .45rem .45rem .45rem .5rem;
+  border-radius: var(--r-m);
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-line);
+  box-shadow: var(--shadow-1);
+}
+.ct-callout__text { flex: 1 1 auto; }
+.ct-callout__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--c-accent-soft);
+  color: var(--c-accent-deep);
+}
+.ct-callout__text { display: grid; min-width: 0; font-size: .9375rem; line-height: 1.3; }
+.ct-callout__text b { font-weight: 650; }
+.ct-callout__text > span:not(.ct-status__dot):not(.ct-status__text) { color: var(--c-text-2); }
+.ct-callout__route {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--c-text);
+  border: 1.5px solid var(--c-line-strong);
+  transition: background-color var(--t-fast), border-color var(--t-fast), transform var(--t-med) var(--ease-spring);
+}
+.ct-callout__route:hover { background: var(--c-accent-soft); border-color: var(--c-accent); transform: rotate(-8deg); }
+.ct-map__toggle { flex: none; }
+.ct-map__hint { display: flex; gap: .45rem; align-items: flex-start; font-size: var(--step--1); color: var(--c-text-2); }
+.ct-map__hint .icon { margin-top: .15em; }
+
+/* ---------- Полоса связи ---------- */
+.ct-reach {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.1rem, 2.6vw, 1.75rem) clamp(1rem, 3vw, 2.5rem);
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(1.25rem, 3.4vw, 2.25rem);
+  border-radius: var(--r-l);
+  background: var(--c-surface-warm);
+}
+/* Пена в углу полосы */
+.ct-reach::before, .ct-reach::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .9) 0 8%, rgba(255, 255, 255, 0) 30%),
+    var(--film);
+  opacity: .55;
+}
+.ct-reach::before { width: 180px; height: 180px; right: -60px; top: -70px; }
+.ct-reach::after { width: 70px; height: 70px; right: 120px; bottom: -30px; opacity: .4; }
+
+.ct-call { display: flex; align-items: center; gap: var(--s-4); text-decoration: none; color: var(--c-text); }
+.ct-call__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  box-shadow: var(--shadow-pop);
+  transition: transform var(--t-med) var(--ease-spring);
+}
+.ct-call__icon .icon { width: 26px; height: 26px; }
+.ct-call:hover .ct-call__icon { transform: rotate(-14deg) scale(1.06); }
+.ct-call__text { display: grid; gap: .1rem; }
+.ct-call__label { font-size: .9375rem; font-weight: 600; color: var(--c-text-2); }
+.ct-call__num { font-family: var(--font-display); font-size: var(--step-3); line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ct-call:hover .ct-call__num { color: var(--c-accent-deep); }
+
+.ct-chans { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.ct-chan {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 52px;
+  padding: .4rem 1rem .4rem .45rem;
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-text);
+  text-decoration: none;
+  box-shadow: var(--shadow-1);
+  transition: transform var(--t-med) var(--ease-spring), box-shadow var(--t-med) var(--ease-out);
+}
+.ct-chan:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.ct-chan__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--c-bg-alt);
+  color: var(--c-accent-deep);
+  transition: transform var(--t-med) var(--ease-spring);
+}
+.ct-chan:hover .ct-chan__icon { animation: ct-wobble .7s var(--ease-out); }
+@keyframes ct-wobble {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.18, .86); }
+  55% { transform: scale(.92, 1.1); }
+  80% { transform: scale(1.04, .97); }
+  100% { transform: scale(1, 1); }
+}
+.ct-chan__text { display: grid; line-height: 1.25; min-width: 0; }
+.ct-chan__text b { font-size: .9375rem; font-weight: 650; overflow-wrap: anywhere; }
+.ct-chan__text small { font-size: .8125rem; color: var(--c-text-2); }
+.ct-reach__book { justify-self: end; grid-row: 1; grid-column: 2; }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 900px) {
+  .ct-layout { grid-template-columns: minmax(0, 1fr); }
+  .ct-mapcol { position: static; order: -1; }
+}
+@media (max-width: 640px) {
+  .ct-reach { grid-template-columns: 1fr; }
+  .ct-chans { display: grid; grid-template-columns: 1fr; }
+  .ct-reach__book { grid-row: auto; grid-column: 1; }
+  .ct-chan { border-radius: var(--r-m); }
+  .ct-reach__book { justify-self: stretch; width: 100%; }
+  .ct-call__icon { width: 52px; height: 52px; }
+  .ct-pin__bubble { width: 38px; height: 38px; margin-bottom: 14px; }
+  .ct-pin { left: -19px; gap: 6px; }
+  .ct-pin-wrap--left .ct-pin { right: -19px; }
+  .ct-pin::before { left: 18px; height: 16px; }
+  .ct-pin-wrap--left .ct-pin::before { right: 18px; }
+  .ct-pin__label { margin-bottom: 18px; padding: .25rem .55rem; font-size: .8125rem; white-space: normal; width: max-content; max-width: 9.5rem; }
+  .ct-pin__label small { font-size: .75rem; }
+  .ct-place__actions .btn { flex: 1 1 100%; justify-content: flex-start; }
+  .ct-map { border-radius: var(--r-m); }
+}
+@media (max-width: 420px) {
+  .ct-reach { padding: 1.1rem; }
+  .ct-call__icon { display: none; }
+  .ct-call__num { font-size: clamp(1.3rem, 7vw, 1.75rem); }
+}
+@media (max-width: 380px) {
+  .ct-hours__row { grid-template-columns: minmax(5.5rem, auto) 1fr; gap: var(--s-3); }
+  .ct-pin__label small { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-map.is-armed .ct-pin-wrap { opacity: 1; animation: none; }
+}
+html.a11y-no-motion .ct-map.is-armed .ct-pin-wrap { opacity: 1; animation: none; }
+@media (forced-colors: active) {
+  .ct-place::before { display: none; }
+  .ct-pin__bubble { border: 2px solid CanvasText; }
+}

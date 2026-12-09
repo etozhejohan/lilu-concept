@@ -1,0 +1,219 @@
+/* =====================================================================
+   ЛиЛу — подвал
+   Пенная волна, из которой всплывают пузыри; словесный знак из
+   радужной плёнки, буквы которого вздуваются под курсором.
+   В новогоднем режиме на гребне волны лежат сугробы, а пузыри
+   превращаются в падающий снег.
+   ===================================================================== */
+
+.site-footer {
+  position: relative;
+  color: var(--c-on-ink-band);
+  margin-top: clamp(1rem, 3vw, 2rem);
+  --ft-muted: rgba(255, 244, 250, .74);
+  --ft-line: rgba(255, 244, 250, .16);
+}
+.site-footer :focus-visible { outline-color: #FFE0EF; }
+
+/* ---------- Волна ---------- */
+.site-footer__wave {
+  position: relative;
+  height: clamp(56px, 7.5vw, 112px);
+  pointer-events: none;
+}
+.site-footer__wave svg {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  display: block;
+  height: 100%;
+}
+.site-footer__front { width: 100%; }
+.site-footer__front-path { fill: var(--c-ink-band); }
+.site-footer__back {
+  width: 200%;
+  height: 112% !important;
+  opacity: .5;
+  transform: translateX(0);
+}
+.site-footer__back path { fill: color-mix(in srgb, var(--c-accent) 38%, var(--c-ink-band)); }
+.site-footer.is-visible .site-footer__back { animation: ft-wave 22s linear infinite; }
+@keyframes ft-wave { to { transform: translateX(-50%); } }
+
+/* Сугробы (новогодний режим) */
+.site-footer__snow { fill: #FFFFFF; opacity: 0; transform: translateY(14px); transition: opacity .9s var(--ease-out), transform 1.1s var(--ease-spring); }
+body.is-newyear .site-footer__snow { opacity: 1; transform: none; }
+
+/* Пузыри из пены */
+.site-footer__foam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30%;
+  height: 220px;
+  overflow: visible;
+}
+.site-footer__bubble {
+  position: absolute;
+  left: var(--x);
+  bottom: 0;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0 12%, rgba(255, 255, 255, 0) 34%),
+    var(--film);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7);
+  opacity: 0;
+  animation: ft-rise var(--d) linear infinite;
+  animation-delay: var(--delay);
+  animation-play-state: paused;
+}
+.site-footer.is-visible .site-footer__bubble { animation-play-state: running; }
+@keyframes ft-rise {
+  0% { transform: translate(0, 0) scale(.4); opacity: 0; }
+  12% { opacity: .85; }
+  50% { transform: translate(calc(var(--drift) * -.6), -90px) scale(.85); }
+  85% { opacity: .55; }
+  100% { transform: translate(var(--drift), -190px) scale(1); opacity: 0; }
+}
+body.is-newyear .site-footer__bubble {
+  background: radial-gradient(circle at 40% 35%, #FFFFFF 0 45%, rgba(255, 255, 255, .55) 70%, rgba(255, 255, 255, 0) 72%);
+  box-shadow: none;
+  animation-name: ft-fall;
+}
+@keyframes ft-fall {
+  0% { transform: translate(0, -200px) scale(.5); opacity: 0; }
+  15% { opacity: .95; }
+  100% { transform: translate(var(--drift), 8px) scale(.8); opacity: 0; }
+}
+
+/* ---------- Тело подвала ---------- */
+.site-footer__body {
+  background: var(--c-ink-band);
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: calc(clamp(1.75rem, 4vw, 2.75rem) + var(--floatbar-h, 0px) + env(safe-area-inset-bottom));
+  transition: background-color var(--t-slow) var(--ease-out);
+}
+.site-footer__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
+  gap: clamp(1.75rem, 4vw, 3rem);
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--ft-line);
+}
+
+/* Словесный знак */
+.site-footer__brand { display: grid; gap: var(--s-4); align-content: start; justify-items: start; }
+.site-footer__mark {
+  display: inline-flex;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 3rem + 6vw, 8.5rem);
+  line-height: .9;
+  letter-spacing: -.02em;
+  text-decoration: none;
+  padding-block: .06em .12em;
+}
+.ft-mark__l {
+  --b: 0;
+  display: inline-block;
+  background-image: var(--film-linear);
+  background-size: calc(var(--n, 4) * 100%) 100%;
+  background-position: calc(var(--i, 0) / max(var(--n, 4) - 1, 1) * 100% + var(--b) * 30%) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transform: translateY(calc(var(--b) * -0.1em)) scale(calc(1 + var(--b) * .16));
+  transform-origin: 50% 80%;
+  will-change: transform;
+}
+.site-footer__mark:hover .ft-mark__l { filter: saturate(1.25); }
+.site-footer__mark--img { font-size: 1rem; }
+.site-footer__logo { max-height: 96px; width: auto; }
+.site-footer__note { color: var(--ft-muted); font-size: var(--step-0); max-width: 30ch; }
+.site-footer__book { margin-top: var(--s-2); }
+
+/* Колонки */
+.site-footer__col { display: grid; gap: var(--s-3); align-content: start; }
+.site-footer__h { font-family: var(--font-body); font-size: .9375rem; font-weight: 650; color: var(--ft-muted); letter-spacing: .01em; line-height: 1.3; }
+.site-footer__list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.site-footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 32px;
+  color: var(--c-on-ink-band);
+  font-size: .9375rem;
+  line-height: 1.35;
+  text-decoration: none;
+  text-align: left;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 1.5px;
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  transition: background-size var(--t-med) var(--ease-out), color var(--t-fast);
+}
+.site-footer__link:hover { background-size: 100% 1.5px; color: #FFD3E8; }
+.site-footer__link--icon .icon { flex: none; color: #FFB7D8; }
+.site-footer__link--icon span { overflow-wrap: anywhere; }
+.site-footer__link--big { font-family: var(--font-display); font-size: var(--step-1); }
+.site-footer__places { gap: var(--s-4); }
+.site-footer__place { display: grid; gap: .1rem; color: var(--c-on-ink-band); text-decoration: none; font-size: .9375rem; line-height: 1.35; }
+.site-footer__place b { font-weight: 650; }
+.site-footer__place small { font-size: .875rem; color: var(--ft-muted); }
+.site-footer__place:hover span { color: #FFD3E8; }
+
+/* ---------- Юридический блок (не мельче 13px) ---------- */
+.site-footer__legal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--s-5) clamp(1.5rem, 4vw, 3rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--ft-muted);
+}
+.site-footer__owner { display: grid; gap: .5rem; align-content: start; }
+.site-footer__owner-name { color: var(--c-on-ink-band); font-weight: 550; }
+.site-footer__req { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; }
+.site-footer__req div { display: flex; gap: .45rem; }
+.site-footer__req dt { font-weight: 600; }
+.site-footer__req dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--c-on-ink-band); overflow-wrap: anywhere; }
+.site-footer__docs { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; align-content: start; }
+.site-footer__docs .site-footer__link { font-size: .875rem; color: var(--ft-muted); min-height: 30px; }
+.site-footer__docs .site-footer__link:hover { color: var(--c-on-ink-band); }
+.site-footer__cookie { cursor: pointer; }
+.site-footer__fine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding-top: var(--s-4); border-top: 1px solid var(--ft-line); }
+.site-footer__fine p { max-width: none; }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 1024px) {
+  .site-footer__top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-footer__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .site-footer__top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-footer__legal { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .site-footer__top { grid-template-columns: minmax(0, 1fr); }
+  .site-footer__book { width: 100%; }
+  .site-footer__mark { font-size: clamp(3.5rem, 20vw, 5rem); }
+  .site-footer__foam { height: 150px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer__bubble { display: none; }
+}
+html.a11y-no-motion .site-footer__bubble { display: none; }
+html.a11y-contrast .ft-mark__l { background: none; color: #FFFFFF; }
+@media (forced-colors: active) {
+  .ft-mark__l { background: none; color: CanvasText; }
+  .site-footer__bubble { display: none; }
+}
+@media print {
+  .site-footer__wave { display: none; }
+  .site-footer { color: #000; }
+  .site-footer__body { background: none; }
+  .ft-mark__l { background: none; color: #000; }
+}

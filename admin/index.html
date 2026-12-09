@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru" data-static-demo>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F8F5FB">
+  <meta name="format-detection" content="telephone=no">
+  <title>Демо-админка «ЛиЛу»</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <script>
+    /* Шрифты: на хостинге — файлы с предзагрузкой; при открытии файлом (file://) браузер блокирует шрифты, поэтому подключаем встроенные */
+    (function () {
+      var h = document.head, b = '../';
+      if (location.protocol === 'file:') { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = b + 'assets/css/fonts-embedded.css'; h.appendChild(l); return; }
+      ['yeseva-one-cyrillic-400-normal', 'onest-cyrillic-wght-normal'].forEach(function (n) { var p = document.createElement('link'); p.rel = 'preload'; p.as = 'font'; p.type = 'font/woff2'; p.crossOrigin = 'anonymous'; p.href = b + 'assets/fonts/' + n + '.woff2'; h.appendChild(p); });
+    })();
+  </script>
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/views-a.css">
+  <link rel="stylesheet" href="css/views-b.css">
+  <link rel="stylesheet" href="css/views-c.css">
+</head>
+<body class="adm">
+  <div id="adm-app" class="adm-app">
+    <div class="adm-boot" role="status" aria-live="polite">
+      <div class="adm-boot__mark">ЛиЛу</div>
+      <p class="adm-boot__text">Загружаю админ-панель…</p>
+    </div>
+  </div>
+  <noscript>
+    <div style="padding:2rem;max-width:36rem;margin:0 auto;font-family:sans-serif">
+      <h1>Админ-панель ЛиЛу</h1>
+      <p>Для работы админ-панели включите JavaScript в настройках браузера.</p>
+    </div>
+  </noscript>
+
+  <script>window.LILU_CONFIG = { apiBase: '../api/', assetBase: '../' };</script>
+  <!-- Библиотеки -->
+  <script src="../assets/vendor/gsap.min.js" defer></script>
+  <script src="../assets/vendor/Sortable.min.js" defer></script>
+  <!-- Ядро сайта: утилиты, хранилище, иконки, контент по умолчанию -->
+  <script src="../assets/js/icons.js" defer></script>
+  <script src="../assets/js/content-default.js" defer></script>
+  <script src="../assets/js/core.js" defer></script>
+  <!-- Ядро админки -->
+  <script src="js/demo-api.js" defer></script>
+  <script src="js/admin-core.js" defer></script>
+  <!-- Экраны -->
+  <script src="js/views/dashboard.js" defer></script>
+  <script src="js/views/bookings.js" defer></script>
+  <script src="js/views/hero.js" defer></script>
+  <script src="js/views/about.js" defer></script>
+  <script src="js/views/services.js" defer></script>
+  <script src="js/views/process.js" defer></script>
+  <script src="js/views/gallery.js" defer></script>
+  <script src="js/views/video.js" defer></script>
+  <script src="js/views/reviews.js" defer></script>
+  <script src="js/views/promos.js" defer></script>
+  <script src="js/views/shop.js" defer></script>
+  <script src="js/views/faq.js" defer></script>
+  <script src="js/views/booking.js" defer></script>
+  <script src="js/views/contacts.js" defer></script>
+  <script src="js/views/media.js" defer></script>
+  <script src="js/views/newyear.js" defer></script>
+  <script src="js/views/sections.js" defer></script>
+  <script src="js/views/appearance.js" defer></script>
+  <script src="js/views/seo.js" defer></script>
+  <script src="js/views/legal.js" defer></script>
+  <script src="js/views/settings.js" defer></script>
+  <!-- Запуск -->
+  <script src="js/admin-main.js" defer></script>
+</body>
+</html>

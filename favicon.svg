@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ЛиЛу</title>
+  <defs>
+    <radialGradient id="lilu-bubble" cx="34%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#F2569F"/>
+      <stop offset=".55" stop-color="#D4127A"/>
+      <stop offset="1" stop-color="#A10C5C"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#lilu-bubble)"/>
+  <path d="M12.5 26.5A21 21 0 0 1 25 12.4" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="49.5" cy="15.5" r="2.4" fill="#FFFFFF" fill-opacity=".55"/>
+  <g fill="#FFFFFF">
+    <path d="M32 33.2c-4.2 0-6.7 3.1-8.6 6.4-1.6 2.7-3.4 4.4-3.4 7 0 2.9 2.4 4.9 5.2 4.9 2.6 0 4.2-1.3 6.8-1.3s4.2 1.3 6.8 1.3c2.8 0 5.2-2 5.2-4.9 0-2.6-1.8-4.3-3.4-7-1.9-3.3-4.4-6.4-8.6-6.4Z"/>
+    <ellipse cx="19.6" cy="30.6" rx="3.9" ry="4.9" transform="rotate(-22 19.6 30.6)"/>
+    <ellipse cx="27" cy="23.2" rx="4.1" ry="5.3" transform="rotate(-8 27 23.2)"/>
+    <ellipse cx="37" cy="23.2" rx="4.1" ry="5.3" transform="rotate(8 37 23.2)"/>
+    <ellipse cx="44.4" cy="30.6" rx="3.9" ry="4.9" transform="rotate(22 44.4 30.6)"/>
+  </g>
+</svg>

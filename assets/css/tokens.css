@@ -1,0 +1,181 @@
+/* =====================================================================
+   ЛиЛу — дизайн-токены
+   Концепция «Пена и порядок»: мыльная пена, пузыри и радужная плёнка
+   встречаются с аккуратностью грумерской работы. Цвет действия —
+   фуксия из логотипа салона, текст — глубокий сливовый.
+   Компоненты используют только семантические токены (--c-*),
+   чтобы новогодний режим и смена акцента из админки работали везде.
+   ===================================================================== */
+
+/* ---------- Шрифты (локально, без зарубежных CDN — 152-ФЗ) ---------- */
+@font-face {
+  font-family: "Yeseva One";
+  src: url("../fonts/yeseva-one-cyrillic-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Yeseva One";
+  src: url("../fonts/yeseva-one-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Onest";
+  src: url("../fonts/onest-cyrillic-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Onest";
+  src: url("../fonts/onest-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20BD, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* ---------- Палитра (сырые значения) ---------- */
+  --foam:        #F8F5FB;  /* пена: основной фон */
+  --foam-2:      #F1EAF6;  /* пена погуще: альтернативный фон секций */
+  --blush:       #FCE8F1;  /* розовое полотенце: тёплые подложки */
+  --white:       #FFFFFF;
+  --ink:         #2A1530;  /* сливовые чернила: текст */
+  --ink-2:       #5D4863;  /* вторичный текст (7.5:1 на пене) */
+  --ink-3:       #8B7690;  /* подсказки, плейсхолдеры (3.8:1) */
+  --fuchsia:     #D4127A;  /* фуксия ЛиЛу: действие (белый текст 5:1) */
+  --fuchsia-deep:#A10C5C;  /* ссылки и нажатие */
+  --fuchsia-soft:#FFD3E8;
+  --mint:        #34C3A6;  /* свежесть шампуня: декор */
+  --mint-deep:   #0B7663;  /* «открыто», успех (текст 5.1:1) */
+  --lilac:       #A996FF;  /* радужная плёнка пузыря */
+  --lilac-deep:  #5B45C9;
+  --sun:         #FFC94D;  /* звёзды рейтинга, бантики */
+
+  /* Новогодняя палитра */
+  --ny-cranberry:#C2183F;
+  --ny-cranberry-deep:#8E0F2D;
+  --ny-pine:     #0E5A45;
+  --ny-gold:     #E2B044;
+  --ny-night:    #1C1236;
+  --ny-snow:     #F5F8FC;
+
+  /* ---------- Семантика (используйте в компонентах) ---------- */
+  --c-bg:            var(--foam);
+  --c-bg-alt:        var(--foam-2);
+  --c-surface:       var(--white);
+  --c-surface-warm:  var(--blush);
+  --c-text:          var(--ink);
+  --c-text-2:        var(--ink-2);
+  --c-text-3:        var(--ink-3);
+  --c-accent:        var(--fuchsia);
+  --c-accent-deep:   var(--fuchsia-deep);
+  --c-accent-soft:   var(--fuchsia-soft);
+  --c-on-accent:     #FFFFFF;
+  --c-success:       var(--mint-deep);
+  --c-danger:        #B3261E;
+  --c-line:          rgba(42, 21, 48, .12);
+  --c-line-strong:   rgba(42, 21, 48, .24);
+  --c-deco-1:        var(--lilac);
+  --c-deco-2:        var(--mint);
+  --c-deco-3:        var(--sun);
+  --c-focus:         var(--fuchsia);
+  --c-ink-band:      var(--ink);      /* тёмные полосы */
+  --c-on-ink-band:   #FFF4FA;
+
+  /* Радужная плёнка мыльного пузыря — фирменная текстура */
+  --film: conic-gradient(from 210deg, #FF9ACB, #C7B8FF, #9BE8DA, #FFE6A3, #FF9ACB);
+  --film-linear: linear-gradient(120deg, #FF9ACB 0%, #C7B8FF 35%, #9BE8DA 65%, #FFE6A3 100%);
+
+  /* ---------- Типографика ---------- */
+  --font-display: "Yeseva One", "Georgia", "Times New Roman", serif;
+  --font-body: "Onest", "Segoe UI", "Roboto", system-ui, -apple-system, sans-serif;
+
+  /* Шкала «чистая кварта» 1.333 от 18px, крупные ступени — fluid */
+  --step--2: .75rem;                                   /* 12px — минимум для мелочей */
+  --step--1: .875rem;                                  /* 14px */
+  --step-0:  1.125rem;                                 /* 18px — основной текст */
+  --step-1:  1.333rem;                                 /* 24px */
+  --step-2:  clamp(1.5rem, 1.2rem + 1.1vw, 2rem);      /* 24→32 */
+  --step-3:  clamp(1.85rem, 1.35rem + 2vw, 2.67rem);   /* 30→43 */
+  --step-4:  clamp(2.2rem, 1.4rem + 3.4vw, 3.55rem);   /* 35→57 */
+  --step-5:  clamp(2.75rem, 1.5rem + 5.5vw, 4.74rem);  /* 44→76 */
+  --step-6:  clamp(3.5rem, 1.2rem + 10vw, 8rem);       /* огромный словесный знак */
+
+  --lh-tight: 1.06;
+  --lh-snug: 1.25;
+  --lh-body: 1.6;
+  --measure: 62ch;
+
+  /* ---------- Пространство ---------- */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem; --s-10: 8rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --container: 1240px;
+  --section-pad: clamp(4rem, 9vw, 8.5rem);
+  --header-h: 76px;
+
+  /* ---------- Формы: иерархия радиусов, не один на всё ---------- */
+  --r-xs: 6px;      /* бейджи */
+  --r-s: 12px;      /* поля ввода, чипы */
+  --r-m: 20px;      /* карточки */
+  --r-l: 34px;      /* большие панели */
+  --r-pill: 999px;  /* кнопки */
+  --r-blob: 58% 42% 49% 51% / 47% 52% 48% 53%;  /* пенные формы для фото */
+  --r-blob-2: 41% 59% 55% 45% / 52% 38% 62% 48%;
+
+  /* ---------- Тени: сливовые, а не серые ---------- */
+  --shadow-1: 0 1px 2px rgba(42,21,48,.06), 0 10px 30px -16px rgba(42,21,48,.22);
+  --shadow-2: 0 2px 4px rgba(42,21,48,.06), 0 24px 60px -24px rgba(42,21,48,.32);
+  --shadow-pop: 0 18px 50px -18px rgba(212,18,122,.45);
+  --shadow-inset: inset 0 1px 0 rgba(255,255,255,.7);
+
+  /* ---------- Движение ---------- */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --t-fast: 160ms;
+  --t-med: 320ms;
+  --t-slow: 640ms;
+
+  /* ---------- Слои ---------- */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-header: 50;
+  --z-float: 60;    /* мобильная панель действий */
+  --z-snow: 70;     /* новогодний снег (pointer-events: none) */
+  --z-cookie: 90;
+  --z-modal: 100;
+  --z-toast: 110;
+  --z-cursor: 120;
+  --z-preloader: 130;
+
+  color-scheme: light;
+}
+
+/* ---------- Новогодний режим: body.is-newyear ---------- */
+body.is-newyear {
+  --c-bg: var(--ny-snow);
+  --c-bg-alt: #EAF0F7;
+  --c-surface-warm: #FDEBEF;
+  --c-accent: var(--ny-cranberry);
+  --c-accent-deep: var(--ny-cranberry-deep);
+  --c-accent-soft: #FFD9E1;
+  --c-deco-1: var(--ny-gold);
+  --c-deco-2: var(--ny-pine);
+  --c-deco-3: #FFFFFF;
+  --c-focus: var(--ny-cranberry);
+  --c-ink-band: var(--ny-night);
+  --film: conic-gradient(from 210deg, #FFFFFF, #CFE3FF, #E2B044, #FFD9E1, #FFFFFF);
+  --film-linear: linear-gradient(120deg, #FFFFFF 0%, #CFE3FF 35%, #F3D88E 65%, #FFD9E1 100%);
+}
+
+/* ---------- Доступность (панель «Удобное чтение») ---------- */
+html.a11y-font-lg { font-size: 118.75%; }          /* 19px → базовый текст ≈ 21px */
+html.a11y-font-xl { font-size: 137.5%; }
+html.a11y-contrast {
+  --c-bg: #FFFFFF; --c-bg-alt: #FFFFFF; --c-surface: #FFFFFF; --c-surface-warm: #FFFFFF;
+  --c-text: #000000; --c-text-2: #000000; --c-text-3: #1A1A1A;
+  --c-accent: #8A0047; --c-accent-deep: #5C002F; --c-line: #000000; --c-line-strong: #000000;
+  --film: #FFFFFF; --film-linear: #FFFFFF;
+}
+html.a11y-contrast img, html.a11y-contrast video { filter: none; }
